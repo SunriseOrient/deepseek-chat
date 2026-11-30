@@ -82,12 +82,6 @@ const writeConfig = () => {
     `${JSON.stringify(config, null, 2)}\n`,
     'utf8'
   )
-  // 密钥与账号：环境变量有值就写入，没有就保留配置里的原值
-  execFileSync(
-    process.execPath,
-    [path.join(root, 'scripts', 'apply-secrets.mjs'), path.join(releaseDir, 'config.json')],
-    { stdio: 'inherit' }
-  )
 }
 
 await buildFrontend()
@@ -98,9 +92,6 @@ mkdirSync(releaseDir, { recursive: true })
 await buildServer()
 
 cpSync(path.join(root, 'dist'), path.join(releaseDir, 'dist'), { recursive: true })
-// 注入与校验脚本随产物走，部署环节直接用
-cpSync(path.join(root, 'scripts', 'apply-secrets.mjs'), path.join(releaseDir, 'apply-secrets.mjs'))
-cpSync(path.join(root, 'scripts', 'check-config.mjs'), path.join(releaseDir, 'check-config.mjs'))
 writeConfig()
 // 产物是 ESM，package.json 标记让 index.js 不依赖上级目录的模块类型
 writeFileSync(

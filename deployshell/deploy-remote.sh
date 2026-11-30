@@ -45,17 +45,69 @@ echo "正在解压缩到暂存目录..."
 STAGE_DIR="$CONTAINER_TMP/${PROJECT_NAME}-stage"
 "$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "rm -rf '$STAGE_DIR' && mkdir -p '$STAGE_DIR' && tar -xzf '$CONTAINER_TMP/$(basename "$ARCHIVE_PATH")' -C '$STAGE_DIR' --strip-components=1"
 
-echo "正在写入运行配置..."
-# 真值在部署时注入：部署机上的环境变量写进产物配置
-# DEEPSEEP_KEY / JWT_SECRET，没设置的就沿用包里的值
+echo "正在写入并校验运行配置..."
+# 真值在部署时注入：部署机上的 DEEPSEEP_KEY / JWT_SECRET 写进产物配置，
+# 没设置的就沿用包里的值。写完立即校验，占位值一旦上线等于没有鉴权。
+CONFIG_SCRIPT="$CONTAINER_TMP/${PROJECT_NAME}-config.cjs"
+"$DOCKER_BIN" exec -i "$CONTAINER_NAME" sh -c "cat > '$CONFIG_SCRIPT'" <<'JS'
+const { readFileSync, writeFileSync } = require('node:fs')
+const out = (text) => process.stdout.write(text + '\n')
+const err = (text) => process.stderr.write(text + '\n')
+
+const file = process.argv[2]
+const config = JSON.parse(readFileSync(file, 'utf8'))
+const env = (name) => (process.env[name] ?? '').trim()
+
+const apiKey = env('DEEPSEEP_KEY') || env('DEEPSEEK_KEY')
+if (apiKey) {
+  config.aiApiKey = apiKey
+  out('已写入环境变量 DEEPSEEP_KEY')
+}
+if (env('JWT_SECRET')) {
+  config.jwtSecret = env('JWT_SECRET')
+  out('已写入环境变量 JWT_SECRET')
+}
+writeFileSync(file, JSON.stringify(config, null, 2) + '\n')
+
+const problems = []
+const placeholder = (value) =>
+  typeof value !== 'string' || value.trim() === '' || value.includes('换成')
+if (placeholder(config.jwtSecret)) problems.push('jwtSecret 缺失或仍是占位值')
+if (placeholder(config.aiApiKey)) problems.push('aiApiKey 缺失或仍是占位值')
+
+const EXAMPLE_HASH = 'scrypt$16384$c2FsdA==$aGFzaA=='
+if (!Array.isArray(config.users) || config.users.length === 0) {
+  problems.push('users 为空，没有可用账号')
+} else {
+  for (const user of config.users) {
+    if (typeof user.password === 'string' && user.password.includes('改成')) {
+      problems.push(`用户 ${user.username} 的 password 仍是占位值`)
+    }
+    if (user.password === EXAMPLE_HASH) {
+      problems.push(`用户 ${user.username} 的 password 用的是示例里公开的值`)
+    }
+    if (user.passwordHash === EXAMPLE_HASH) {
+      problems.push(`用户 ${user.username} 的 passwordHash 是示例里的假哈希`)
+    }
+    if (!user.password && !user.passwordHash) {
+      problems.push(`用户 ${user.username} 没有 password 或 passwordHash`)
+    }
+  }
+}
+
+if (problems.length > 0) {
+  err('❌ 配置校验未通过：')
+  for (const problem of problems) err(`   - ${problem}`)
+  err('   密钥：设置 DEEPSEEP_KEY / JWT_SECRET；口令：打包时带参数。')
+  process.exit(1)
+}
+out('✅ 配置校验通过')
+JS
+
 "$DOCKER_BIN" exec \
     -e DEEPSEEP_KEY="${DEEPSEEP_KEY:-}" \
     -e JWT_SECRET="${JWT_SECRET:-}" \
-    "$CONTAINER_NAME" sh -c "cd '$STAGE_DIR' && node apply-secrets.mjs config.json"
-
-echo "正在校验运行配置..."
-# 占位值一旦上线，jwtSecret 与口令都是公开的，等于没有鉴权
-"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "cd '$STAGE_DIR' && node check-config.mjs config.json"
+    "$CONTAINER_NAME" node "$CONFIG_SCRIPT" "$STAGE_DIR/config.json"
 
 echo "正在停止容器内的 Node 进程..."
 "$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "pm2 delete '$PROJECT_NAME' || true"

@@ -39,26 +39,37 @@ echo "✅ 构建完成"
 echo "========================================="
 echo "步骤3: 注入账号口令"
 
-# 账号写死一组，口令在打包时用命令行参数注入，算成哈希后写进产物配置
+# 账号写死一组，口令在打包时用命令行参数注入，算成 scrypt 哈希写进产物配置
+# 参数：$1 口令  $2 用户名（可选，默认取配置里的第一个账号）
 ADMIN_PASSWORD="${1:-}"
 if [ -n "$ADMIN_PASSWORD" ]; then
-    node scripts/set-password.mjs release/config.json "$ADMIN_PASSWORD" "${2:-}"
+    node -e '
+const { randomBytes, scryptSync } = require("node:crypto")
+const fs = require("node:fs")
+const [file, password, username] = process.argv.slice(1)
+const N = 16384
+const config = JSON.parse(fs.readFileSync(file, "utf8"))
+const users = Array.isArray(config.users) && config.users.length > 0 ? config.users : [{ username: "admin" }]
+const user = username ? users.find((u) => u.username === username) : users[0]
+if (!user) {
+  process.stderr.write(`配置里没有用户：${username}\n`)
+  process.exit(1)
+}
+const salt = randomBytes(16)
+const hash = scryptSync(password, salt, 64, { N })
+user.passwordHash = `scrypt$${N}$${salt.toString("base64")}$${hash.toString("base64")}`
+delete user.password
+config.users = users
+fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n")
+process.stdout.write(`已写入用户 ${user.username} 的口令哈希\n`)
+' release/config.json "$ADMIN_PASSWORD" "${2:-}"
 else
     echo "⚠️  未提供口令参数，跳过注入（用法：bash deployshell/deploy-local.sh <口令>）"
 fi
 
-# 步骤4: 提示配置状态
+# 步骤4: 创建临时打包目录
 echo "========================================="
-echo "步骤4: 检查运行配置"
-
-# 打包阶段配置里是占位值属于正常状态，真值在部署时由部署机注入，这里只提示不拦截
-if ! node scripts/check-config.mjs release/config.json; then
-    echo "⚠️  配置里还有占位值，部署时会由部署机的环境变量注入真值"
-fi
-
-# 步骤5: 创建临时打包目录
-echo "========================================="
-echo "步骤5: 创建临时打包目录"
+echo "步骤4: 创建临时打包目录"
 
 # 清理旧的临时目录（如果存在）
 if [ -d "$TEMP_DIR" ]; then
@@ -69,12 +80,12 @@ fi
 mkdir -p "$TEMP_DIR"
 echo "✅ 临时目录已创建: $TEMP_DIR"
 
-# 步骤6: 复制文件到临时目录
+# 步骤5: 复制文件到临时目录
 echo "========================================="
-echo "步骤6: 复制文件到临时目录"
+echo "步骤5: 复制文件到临时目录"
 
 # 只打包运行期需要的产物；data/ 是数据库，由部署端保留，不随包分发
-for item in index.js config.json package.json dist apply-secrets.mjs check-config.mjs; do
+for item in index.js config.json package.json dist; do
     if [ -e "release/$item" ]; then
         echo "复制: release/$item"
         cp -r "release/$item" "$TEMP_DIR/"
@@ -83,13 +94,11 @@ for item in index.js config.json package.json dist apply-secrets.mjs check-confi
     fi
 done
 
-# 注入与校验脚本已随产物生成，无需重复复制
-
 echo "✅ 文件复制完成"
 
-# 步骤7: 打包临时目录
+# 步骤6: 打包临时目录
 echo "========================================="
-echo "步骤7: 打包文件"
+echo "步骤6: 打包文件"
 
 echo "正在打包..."
 tar -czf "$ARCHIVE" -C "$TEMP_DIR" .
