@@ -109,7 +109,9 @@ JS
     "$CONTAINER_NAME" node "$CONFIG_SCRIPT" "$STAGE_DIR/config.json"
 
 echo "正在停止容器内的 Node 进程..."
-"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "pm2 delete '$PROJECT_NAME' || true"
+# 删掉容器内所有 pm2 进程：旧版本可能用别的名字启动（例如包名 chat-demo），
+# 只按名字删会漏掉它，旧进程继续占着端口，新进程绑不上，健康检查还会被旧进程骗过
+"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "pm2 delete all || true"
 
 echo "正在备份数据库目录..."
 # data/ 存放 SQLite，会话与附件都在里面，重新部署时必须保留
@@ -122,11 +124,31 @@ echo "正在切换到新版本..."
 echo "正在恢复数据库目录..."
 "$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "if [ -d '$DATA_BACKUP' ]; then rm -rf '$TARGET_DIR/data' && mv '$DATA_BACKUP' '$TARGET_DIR/data'; fi"
 
+# 给进程留出真正退出的时间，再判断端口
+sleep 2
+
+echo "正在检查端口是否已释放..."
+# 端口还被占着说明有别的进程在跑，继续启动只会让健康检查被旧进程骗过
+PORT_BUSY=0
+if "$DOCKER_BIN" exec "$CONTAINER_NAME" node -e "
+const s = require('node:net').createConnection(${APP_PORT}, '127.0.0.1')
+s.on('connect', () => { process.stdout.write('busy'); s.destroy() })
+s.on('error', () => {})
+setTimeout(() => process.exit(0), 1000)
+" | grep -q busy; then
+    PORT_BUSY=1
+fi
+if [ "$PORT_BUSY" -eq 1 ]; then
+    echo "❌ 错误: 容器内端口 ${APP_PORT} 仍被占用，拒绝启动" >&2
+    "$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "pm2 list; echo; ss -tlnp 2>/dev/null | grep ${APP_PORT} || netstat -tlnp 2>/dev/null | grep ${APP_PORT} || true" >&2
+    exit 1
+fi
+
 echo "正在后台启动服务..."
 # 产物是自包含的单文件，不需要在容器内再装依赖
-# --instances 1：单实例。会话与附件都存在同一个 SQLite 文件里，多进程写会互相抢锁，
-# 所以固定用 pm2 的 fork 模式跑一个进程，不用 cluster 模式
-"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "cd '$TARGET_DIR' && CHAT_DEMO_HOST='$APP_HOST' CHAT_DEMO_PORT='$APP_PORT' pm2 start index.js --name '$PROJECT_NAME' --instances 1 --update-env && pm2 save && pm2 logs '$PROJECT_NAME' > '$LOG_PATH' 2>&1 &"
+# 单实例：不带 -i 时 pm2 走 fork 模式（加了 -i 会变成 cluster）。
+# 会话与附件存在同一个 SQLite 文件里，多进程写会互相抢锁
+"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "cd '$TARGET_DIR' && CHAT_DEMO_HOST='$APP_HOST' CHAT_DEMO_PORT='$APP_PORT' pm2 start index.js --name '$PROJECT_NAME' --update-env && pm2 save && pm2 logs '$PROJECT_NAME' > '$LOG_PATH' 2>&1 &"
 
 echo "正在做健康检查..."
 HEALTH_CMD="node -e \"fetch('http://127.0.0.1:${APP_PORT}/api/health').then(r=>r.json()).then(j=>{console.log('健康检查通过: '+JSON.stringify(j))}).catch(e=>{console.error('健康检查失败: '+e.message);process.exit(1)})\""
