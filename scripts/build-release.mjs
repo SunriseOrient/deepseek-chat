@@ -66,7 +66,8 @@ const writeConfig = () => {
   const source = path.join(root, 'server', 'config.json')
   const from = existsSync(source) ? source : example
   if (!existsSync(source)) {
-    log('警告：server/config.json 不存在，已用 server/config.example.json 生成，密钥需自行填写')
+    log('警告：server/config.json 不存在，已用 server/config.example.json 生成')
+    log('警告：该配置的 jwtSecret 与 aiApiKey 是占位值，仅供本地调试，不可用于部署')
   }
   const config = JSON.parse(readFileSync(from, 'utf8'))
   // 产物的前端资源固定在 release/dist，相对运行根目录解析

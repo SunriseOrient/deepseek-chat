@@ -36,40 +36,15 @@ npm run server:start
 
 The app runs as a single Node 22 process on a single port: the same process serves `/api/*` and the built frontend, so the browser only ever talks to one origin.
 
-One command builds everything:
-
 ```sh
 npm run build:release   # frontend bundle + single-file backend, assembled into release/
 node release/index.js   # start: http://127.0.0.1:8091 serves the page, /api/* the backend
 ```
 
-The build output:
+`release/` is self-contained — copy the folder to any Node 22 host and run `node index.js`.
+Override the listen address and port with `CHAT_DEMO_HOST` / `CHAT_DEMO_PORT`.
 
-```
-release/
-  index.js      single-file backend (dependencies inlined, no node_modules needed)
-  config.json   runtime config, copied from server/config.json (the example config if missing)
-  dist/         frontend assets
-  data/         SQLite database, created on first start
-```
-
-`release/` is self-contained: copy the folder to any Node 22 host and run `node index.js`.
-
-Override the listen address and port with environment variables:
-
-```sh
-CHAT_DEMO_HOST=0.0.0.0 CHAT_DEMO_PORT=8090 node release/index.js
-```
-
-The runtime directory (where `config.json`, `dist/` and `data/` are looked up) is the folder holding `index.js`; `CHAT_DEMO_HOME` overrides it.
-
-For a container-based deployment (build on your machine, ship the archive, restart under pm2 inside the container), see [deployshell/README.md](deployshell/README.md):
-
-```sh
-bash deployshell/deploy-local.sh    # build and pack deepseek-chat.tar.gz
-# upload it to the deploy host, then:
-bash deployshell/deploy-remote.sh   # copy it into the container and restart under pm2
-```
+For a container-based deployment (build locally, ship the archive, restart under pm2 inside the container), see [deployshell/README.md](deployshell/README.md).
 
 ## Server
 

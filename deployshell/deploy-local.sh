@@ -35,9 +35,17 @@ fi
 
 echo "✅ 构建完成"
 
-# 步骤3: 创建临时打包目录
+# 步骤3: 校验运行配置
 echo "========================================="
-echo "步骤3: 创建临时打包目录"
+echo "步骤3: 校验运行配置"
+
+# 占位密钥一旦被打包部署，jwtSecret 就是公开字符串，等于没有鉴权
+node scripts/check-config.mjs release/config.json
+echo "✅ 配置校验通过"
+
+# 步骤4: 创建临时打包目录
+echo "========================================="
+echo "步骤4: 创建临时打包目录"
 
 # 清理旧的临时目录（如果存在）
 if [ -d "$TEMP_DIR" ]; then
@@ -48,9 +56,9 @@ fi
 mkdir -p "$TEMP_DIR"
 echo "✅ 临时目录已创建: $TEMP_DIR"
 
-# 步骤4: 复制文件到临时目录
+# 步骤5: 复制文件到临时目录
 echo "========================================="
-echo "步骤4: 复制文件到临时目录"
+echo "步骤5: 复制文件到临时目录"
 
 # 只打包运行期需要的产物；data/ 是数据库，由部署端保留，不随包分发
 for item in index.js config.json package.json dist; do
@@ -62,11 +70,14 @@ for item in index.js config.json package.json dist; do
     fi
 done
 
+# 校验脚本一起打包，部署端解包后能再校验一次
+cp scripts/check-config.mjs "$TEMP_DIR/"
+
 echo "✅ 文件复制完成"
 
-# 步骤5: 打包临时目录
+# 步骤6: 打包临时目录
 echo "========================================="
-echo "步骤5: 打包文件"
+echo "步骤6: 打包文件"
 
 echo "正在打包..."
 tar -czf "$ARCHIVE" -C "$TEMP_DIR" .

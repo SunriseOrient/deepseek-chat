@@ -40,6 +40,15 @@ fi
 echo "正在将压缩包拷入容器..."
 "$DOCKER_BIN" cp "$ARCHIVE_PATH" "$CONTAINER_NAME":"$CONTAINER_TMP"/
 
+echo "正在解压缩到暂存目录..."
+# 先解到暂存目录再校验：校验不过就直接退出，线上进程与目录都不动
+STAGE_DIR="$CONTAINER_TMP/${PROJECT_NAME}-stage"
+"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "rm -rf '$STAGE_DIR' && mkdir -p '$STAGE_DIR' && tar -xzf '$CONTAINER_TMP/$(basename "$ARCHIVE_PATH")' -C '$STAGE_DIR' --strip-components=1"
+
+echo "正在校验压缩包中的配置..."
+# 占位密钥一旦上线，jwtSecret 就是公开字符串，等于没有鉴权
+"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "cd '$STAGE_DIR' && node check-config.mjs config.json"
+
 echo "正在停止容器内的 Node 进程..."
 "$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "pm2 delete '$PROJECT_NAME' || true"
 
@@ -48,11 +57,8 @@ echo "正在备份数据库目录..."
 DATA_BACKUP="$CONTAINER_TMP/${PROJECT_NAME}-data-backup"
 "$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "rm -rf '$DATA_BACKUP' && if [ -d '$TARGET_DIR/data' ]; then cp -a '$TARGET_DIR/data' '$DATA_BACKUP'; fi"
 
-echo "正在删除已有的部署目录..."
-"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "rm -rf '$TARGET_DIR'"
-
-echo "正在解压缩到 $TARGET_DIR..."
-"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "mkdir -p '$TARGET_DIR' && tar -xzf '$CONTAINER_TMP/$(basename "$ARCHIVE_PATH")' -C '$TARGET_DIR' --strip-components=1"
+echo "正在切换到新版本..."
+"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "rm -rf '$TARGET_DIR' && mv '$STAGE_DIR' '$TARGET_DIR'"
 
 echo "正在恢复数据库目录..."
 "$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "if [ -d '$DATA_BACKUP' ]; then rm -rf '$TARGET_DIR/data' && mv '$DATA_BACKUP' '$TARGET_DIR/data'; fi"

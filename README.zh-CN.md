@@ -37,41 +37,15 @@ npm run server:start
 前后端不分离：单个 Node 22 进程、单个端口——同一个进程同时提供 `/api/*` 与前端页面，
 浏览器只访问一个源，不存在跨域。
 
-一条命令完成全部构建：
-
 ```sh
 npm run build:release   # 前端打包 + 后端打成单文件，组装成 release/
 node release/index.js   # 启动：http://127.0.0.1:8091 提供页面，/api/* 提供接口
 ```
 
-构建产物：
-
-```
-release/
-  index.js      单文件服务端（依赖已内联，不需要 node_modules）
-  config.json   运行配置，取自 server/config.json（缺失时用示例配置）
-  dist/         前端静态资源
-  data/         SQLite 数据库，首次启动自动创建
-```
-
 `release/` 是自包含的：把整个目录复制到任意 Node 22 主机上，执行 `node index.js` 即可。
+监听地址与端口可用 `CHAT_DEMO_HOST` / `CHAT_DEMO_PORT` 覆盖。
 
-监听地址与端口可以用环境变量覆盖：
-
-```sh
-CHAT_DEMO_HOST=0.0.0.0 CHAT_DEMO_PORT=8090 node release/index.js
-```
-
-运行目录（查找 `config.json`、`dist/`、`data/` 的位置）就是 `index.js` 所在目录，
-可用 `CHAT_DEMO_HOME` 覆盖。
-
-容器部署（本地构建 → 传压缩包 → 容器内 pm2 重启）见 [deployshell/README.md](deployshell/README.md)：
-
-```sh
-bash deployshell/deploy-local.sh    # 构建并打包成 deepseek-chat.tar.gz
-# 把压缩包传到部署机后：
-bash deployshell/deploy-remote.sh   # 送进容器并用 pm2 重启
-```
+容器部署（本地构建 → 传压缩包 → 容器内 pm2 重启）见 [deployshell/README.md](deployshell/README.md)。
 
 ## 服务端
 
