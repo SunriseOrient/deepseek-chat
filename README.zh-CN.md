@@ -65,6 +65,14 @@ CHAT_DEMO_HOST=0.0.0.0 CHAT_DEMO_PORT=8090 node release/index.js
 运行目录（查找 `config.json`、`dist/`、`data/` 的位置）就是 `index.js` 所在目录，
 可用 `CHAT_DEMO_HOME` 覆盖。
 
+容器部署（本地构建 → 传压缩包 → 容器内 pm2 重启）见 [deployshell/README.md](deployshell/README.md)：
+
+```sh
+bash deployshell/deploy-local.sh    # 构建并打包成 deepseek-chat.tar.gz
+# 把压缩包传到部署机后：
+bash deployshell/deploy-remote.sh   # 送进容器并用 pm2 重启
+```
+
 ## 服务端
 
 后端位于 `server/`（Fastify + Node 内置 SQLite），由不入库的 `server/config.json` 配置：

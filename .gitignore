@@ -16,5 +16,6 @@ server/dist-server/
 
 # 部署产物
 chat-demo.tar.gz
+deepseek-chat.tar.gz
 temp_package/
 release/

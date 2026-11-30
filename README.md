@@ -63,6 +63,14 @@ CHAT_DEMO_HOST=0.0.0.0 CHAT_DEMO_PORT=8090 node release/index.js
 
 The runtime directory (where `config.json`, `dist/` and `data/` are looked up) is the folder holding `index.js`; `CHAT_DEMO_HOME` overrides it.
 
+For a container-based deployment (build on your machine, ship the archive, restart under pm2 inside the container), see [deployshell/README.md](deployshell/README.md):
+
+```sh
+bash deployshell/deploy-local.sh    # build and pack deepseek-chat.tar.gz
+# upload it to the deploy host, then:
+bash deployshell/deploy-remote.sh   # copy it into the container and restart under pm2
+```
+
 ## Server
 
 The backend lives in `server/` (Fastify + `node:sqlite`) and is configured by `server/config.json`, which is not committed:
