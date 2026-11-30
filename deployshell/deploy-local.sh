@@ -35,13 +35,14 @@ fi
 
 echo "✅ 构建完成"
 
-# 步骤3: 校验运行配置
+# 步骤3: 提示配置状态
 echo "========================================="
-echo "步骤3: 校验运行配置"
+echo "步骤3: 检查运行配置"
 
-# 占位密钥一旦被打包部署，jwtSecret 就是公开字符串，等于没有鉴权
-node scripts/check-config.mjs release/config.json
-echo "✅ 配置校验通过"
+# 打包阶段配置里是占位值属于正常状态，真值在部署时由部署机注入，这里只提示不拦截
+if ! node scripts/check-config.mjs release/config.json; then
+    echo "⚠️  配置里还有占位值，部署时会由部署机的环境变量注入真值"
+fi
 
 # 步骤4: 创建临时打包目录
 echo "========================================="
@@ -61,7 +62,7 @@ echo "========================================="
 echo "步骤5: 复制文件到临时目录"
 
 # 只打包运行期需要的产物；data/ 是数据库，由部署端保留，不随包分发
-for item in index.js config.json package.json dist; do
+for item in index.js config.json package.json dist apply-secrets.mjs check-config.mjs; do
     if [ -e "release/$item" ]; then
         echo "复制: release/$item"
         cp -r "release/$item" "$TEMP_DIR/"
@@ -70,8 +71,7 @@ for item in index.js config.json package.json dist; do
     fi
 done
 
-# 校验脚本一起打包，部署端解包后能再校验一次
-cp scripts/check-config.mjs "$TEMP_DIR/"
+# 注入与校验脚本已随产物生成，无需重复复制
 
 echo "✅ 文件复制完成"
 

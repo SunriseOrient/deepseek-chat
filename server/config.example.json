@@ -8,10 +8,6 @@
     {
       "username": "admin",
       "password": "改成登录口令"
-    },
-    {
-      "username": "scrypt 用户",
-      "passwordHash": "scrypt$16384$c2FsdA==$aGFzaA=="
     }
   ]
 }

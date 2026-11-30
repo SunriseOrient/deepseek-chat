@@ -41,12 +41,21 @@ echo "正在将压缩包拷入容器..."
 "$DOCKER_BIN" cp "$ARCHIVE_PATH" "$CONTAINER_NAME":"$CONTAINER_TMP"/
 
 echo "正在解压缩到暂存目录..."
-# 先解到暂存目录再校验：校验不过就直接退出，线上进程与目录都不动
+# 先解到暂存目录再处理：下面任何一步不过就直接退出，线上进程与目录都不动
 STAGE_DIR="$CONTAINER_TMP/${PROJECT_NAME}-stage"
 "$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "rm -rf '$STAGE_DIR' && mkdir -p '$STAGE_DIR' && tar -xzf '$CONTAINER_TMP/$(basename "$ARCHIVE_PATH")' -C '$STAGE_DIR' --strip-components=1"
 
-echo "正在校验压缩包中的配置..."
-# 占位密钥一旦上线，jwtSecret 就是公开字符串，等于没有鉴权
+echo "正在写入运行配置..."
+# 真值在部署时注入：部署机上的环境变量写进产物配置
+# DEEPSEEP_KEY / JWT_SECRET / CHAT_USERS（JSON 数组），没设置的就沿用包里的值
+"$DOCKER_BIN" exec \
+    -e DEEPSEEP_KEY="${DEEPSEEP_KEY:-}" \
+    -e JWT_SECRET="${JWT_SECRET:-}" \
+    -e CHAT_USERS="${CHAT_USERS:-}" \
+    "$CONTAINER_NAME" sh -c "cd '$STAGE_DIR' && node apply-secrets.mjs config.json"
+
+echo "正在校验运行配置..."
+# 占位值一旦上线，jwtSecret 与口令都是公开的，等于没有鉴权
 "$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "cd '$STAGE_DIR' && node check-config.mjs config.json"
 
 echo "正在停止容器内的 Node 进程..."

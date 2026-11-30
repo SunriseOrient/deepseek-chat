@@ -30,5 +30,6 @@ bash deployshell/deploy-remote.sh
 - 压缩包内含 `config.json`（密钥），属于机密文件，不要公开传播。
 - 每次部署会用包里的 `config.json` 覆盖线上的那份，线上直接改配置会在下次部署时丢失。
 
-AI Key 与 jwtSecret 不在配置文件里，由环境变量 `DEEPSEEP_KEY` 和 `JWT_SECRET` 提供：
-Jenkins 配成全局变量，构建时自动注入产物；CI 环境里没设这两个变量，构建会直接失败。
+密钥与账号不写进代码库，由环境变量提供：`DEEPSEEP_KEY`、`JWT_SECRET`、`CHAT_USERS`（JSON 数组）。
+打包时产物里是占位值属于正常状态；部署时用部署机上的同名环境变量注入真值，注入后校验，
+仍是占位值就拒绝部署，线上服务保持原样。
