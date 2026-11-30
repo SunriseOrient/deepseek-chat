@@ -15,7 +15,7 @@ LOG_PATH="/tmp/${PROJECT_NAME}.log"
 # 容器内监听地址：必须是 0.0.0.0，否则宿主机映射的端口访问不到
 APP_HOST="${APP_HOST:-0.0.0.0}"
 # 容器内服务端口，需与 config.json 里的 port 一致
-APP_PORT="${APP_PORT:-8091}"
+APP_PORT="${APP_PORT:-3004}"
 DOCKER_BIN="${DOCKER_BIN:-/usr/local/bin/docker}"
 
 # docker 命令位置可覆盖
