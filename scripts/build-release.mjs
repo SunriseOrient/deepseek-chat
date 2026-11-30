@@ -24,6 +24,15 @@ const log = (message) => {
   process.stdout.write(`[build-release] ${message}\n`)
 }
 
+/** AI Key 由环境变量提供：CI（Jenkins）全局变量注入，本地可用同名变量临时覆盖 */
+const envApiKey = (process.env.DEEPSEEP_KEY ?? process.env.DEEPSEEK_KEY ?? '').trim()
+
+// CI 里没拿到 Key 就直接失败，免得产物带着错的 Key 部署上去
+if (!envApiKey && process.env.CI) {
+  log('错误：CI 环境未设置 DEEPSEEP_KEY，构建终止')
+  process.exit(1)
+}
+
 /** 1. 构建前端静态资源到 dist/ */
 const buildFrontend = () => {
   log('构建前端…')
@@ -72,6 +81,13 @@ const writeConfig = () => {
   const config = JSON.parse(readFileSync(from, 'utf8'))
   // 产物的前端资源固定在 release/dist，相对运行根目录解析
   config.staticDir = 'dist'
+  // AI Key 由 CI（Jenkins）的全局变量注入，构建时写进产物配置，代码库里不留
+  if (envApiKey) {
+    config.aiApiKey = envApiKey
+    log('已注入环境变量 DEEPSEEP_KEY')
+  } else {
+    log('警告：环境变量 DEEPSEEP_KEY 未设置，产物里的 AI Key 取自配置文件')
+  }
   writeFileSync(
     path.join(releaseDir, 'config.json'),
     `${JSON.stringify(config, null, 2)}\n`,

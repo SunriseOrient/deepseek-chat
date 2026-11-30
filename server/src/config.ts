@@ -110,6 +110,21 @@ const readUsers = (value: unknown): ConfigUser[] => {
   })
 }
 
+/**
+ * AI Key：优先取环境变量 DEEPSEEP_KEY（CI/Jenkins 的全局变量注入），其次取配置文件。
+ * 两处都没有就报错，避免把占位值发到线上。
+ */
+const readAiApiKey = (value: unknown): string => {
+  const fromEnv = (process.env.DEEPSEEP_KEY ?? process.env.DEEPSEEK_KEY ?? '').trim()
+  if (fromEnv) {
+    return fromEnv
+  }
+  if (typeof value === 'string' && value.trim() !== '') {
+    return value
+  }
+  return fail('缺少 AI Key：请设置环境变量 DEEPSEEP_KEY，或在配置里填写 aiApiKey')
+}
+
 /** 读取并校验配置文件；任何字段缺失都直接退出，不做默认值兜底 */
 export const loadConfig = (): Config => {
   let raw: string
@@ -146,7 +161,7 @@ export const loadConfig = (): Config => {
       /\/+$/,
       ''
     ),
-    aiApiKey: readString(source.aiApiKey, 'aiApiKey'),
+    aiApiKey: readAiApiKey(source.aiApiKey),
     users: readUsers(source.users),
     // 相对路径按运行根目录解析，与启动时的工作目录无关
     databasePath: path.resolve(

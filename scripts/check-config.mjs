@@ -32,7 +32,8 @@ const problems = []
 if (typeof config.jwtSecret !== 'string' || config.jwtSecret.includes('换成')) {
   problems.push('jwtSecret 仍是示例配置里的占位值')
 }
-if (typeof config.aiApiKey !== 'string' || config.aiApiKey.includes('换成')) {
+// AI Key 可以不填：由环境变量 DEEPSEEP_KEY 注入；填了就不能是占位值
+if (typeof config.aiApiKey === 'string' && config.aiApiKey.includes('换成')) {
   problems.push('aiApiKey 仍是示例配置里的占位值')
 }
 

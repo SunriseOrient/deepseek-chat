@@ -4,7 +4,6 @@
   "jwtSecret": "换成一段足够长的随机字符串",
   "jwtTtlDays": 30,
   "aiApiOrigin": "https://api.deepseek.com",
-  "aiApiKey": "sk-换成真实的 AI Key",
   "databasePath": "data/chat.db",
   "users": [
     {

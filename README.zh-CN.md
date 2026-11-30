@@ -57,7 +57,7 @@ node release/index.js   # 启动：http://127.0.0.1:8091 提供页面，/api/* �
 | `jwtSecret`    | 登录令牌签名密钥；更换后所有用户都需要重新登录              |
 | `jwtTtlDays`   | 登录令牌有效期（天），默认 30                               |
 | `aiApiOrigin`  | 登录时下发给浏览器的 AI 服务地址                            |
-| `aiApiKey`     | 登录时下发给浏览器的全局 AI Key                             |
+| `aiApiKey`     | 登录时下发给浏览器的全局 AI Key（也可用环境变量 DEEPSEEP_KEY） |
 | `databasePath` | SQLite 文件，相对 `server/` 解析，默认 `data/chat.db`       |
 | `staticDir`    | 前端产物目录，默认 `../dist`                                |
 | `users`        | 账号列表：`username` 配 `password` 或 `passwordHash`，可加 `aiApiKey` |

@@ -56,7 +56,7 @@ The backend lives in `server/` (Fastify + `node:sqlite`) and is configured by `s
 | `jwtSecret`    | Signing key for login tokens; changing it signs every user out      |
 | `jwtTtlDays`   | Login token lifetime in days, default 30                            |
 | `aiApiOrigin`  | AI service origin sent to the browser at login                      |
-| `aiApiKey`     | Global AI key handed to the browser at login                        |
+| `aiApiKey`     | Global AI key (or the `DEEPSEEP_KEY` env var) handed to the browser |
 | `databasePath` | SQLite file, resolved relative to `server/`, default `data/chat.db` |
 | `staticDir`    | Frontend build directory, default `../dist`                         |
 | `users`        | Accounts: `username` plus `password` or `passwordHash`, optional `aiApiKey` |
