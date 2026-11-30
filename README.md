@@ -53,7 +53,7 @@ The backend lives in `server/` (Fastify + `node:sqlite`) and is configured by `s
 | Field          | Description                                                         |
 | -------------- | ------------------------------------------------------------------- |
 | `host`, `port` | Listen address, default `127.0.0.1:8091`                            |
-| `jwtSecret`    | Signing key for login tokens; changing it signs every user out      |
+| `jwtSecret`    | Signing key (or the `JWT_SECRET` env var); changing it signs every user out |
 | `jwtTtlDays`   | Login token lifetime in days, default 30                            |
 | `aiApiOrigin`  | AI service origin sent to the browser at login                      |
 | `aiApiKey`     | Global AI key (or the `DEEPSEEP_KEY` env var) handed to the browser |

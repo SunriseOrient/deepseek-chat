@@ -30,5 +30,5 @@ bash deployshell/deploy-remote.sh
 - 压缩包内含 `config.json`（密钥），属于机密文件，不要公开传播。
 - 每次部署会用包里的 `config.json` 覆盖线上的那份，线上直接改配置会在下次部署时丢失。
 
-AI Key 不在配置文件里，由环境变量 `DEEPSEEP_KEY` 提供：Jenkins 配成全局变量，构建时自动注入产物；
-CI 环境里没设这个变量，构建会直接失败。
+AI Key 与 jwtSecret 不在配置文件里，由环境变量 `DEEPSEEP_KEY` 和 `JWT_SECRET` 提供：
+Jenkins 配成全局变量，构建时自动注入产物；CI 环境里没设这两个变量，构建会直接失败。

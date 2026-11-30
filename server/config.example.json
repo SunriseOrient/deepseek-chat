@@ -1,7 +1,6 @@
 {
   "host": "127.0.0.1",
   "port": 8091,
-  "jwtSecret": "换成一段足够长的随机字符串",
   "jwtTtlDays": 30,
   "aiApiOrigin": "https://api.deepseek.com",
   "databasePath": "data/chat.db",

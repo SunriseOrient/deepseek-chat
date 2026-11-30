@@ -24,13 +24,33 @@ const log = (message) => {
   process.stdout.write(`[build-release] ${message}\n`)
 }
 
-/** AI Key 由环境变量提供：CI（Jenkins）全局变量注入，本地可用同名变量临时覆盖 */
-const envApiKey = (process.env.DEEPSEEP_KEY ?? process.env.DEEPSEEK_KEY ?? '').trim()
+/** 密钥由环境变量提供：CI（Jenkins）全局变量注入，本地可用同名变量临时覆盖 */
+const readEnv = (...names) => {
+  for (const name of names) {
+    const value = (process.env[name] ?? '').trim()
+    if (value) {
+      return value
+    }
+  }
+  return ''
+}
 
-// CI 里没拿到 Key 就直接失败，免得产物带着错的 Key 部署上去
-if (!envApiKey && process.env.CI) {
-  log('错误：CI 环境未设置 DEEPSEEP_KEY，构建终止')
-  process.exit(1)
+const envApiKey = readEnv('DEEPSEEP_KEY', 'DEEPSEEK_KEY')
+const envJwtSecret = readEnv('JWT_SECRET')
+
+// CI 里没拿到密钥就直接失败，免得产物带着错的密钥部署上去
+if (process.env.CI) {
+  const missing = []
+  if (!envApiKey) {
+    missing.push('DEEPSEEP_KEY')
+  }
+  if (!envJwtSecret) {
+    missing.push('JWT_SECRET')
+  }
+  if (missing.length > 0) {
+    log(`错误：CI 环境未设置 ${missing.join('、')}，构建终止`)
+    process.exit(1)
+  }
 }
 
 /** 1. 构建前端静态资源到 dist/ */
@@ -81,12 +101,18 @@ const writeConfig = () => {
   const config = JSON.parse(readFileSync(from, 'utf8'))
   // 产物的前端资源固定在 release/dist，相对运行根目录解析
   config.staticDir = 'dist'
-  // AI Key 由 CI（Jenkins）的全局变量注入，构建时写进产物配置，代码库里不留
+  // 密钥由 CI（Jenkins）的全局变量注入，构建时写进产物配置，代码库里不留
   if (envApiKey) {
     config.aiApiKey = envApiKey
     log('已注入环境变量 DEEPSEEP_KEY')
   } else {
     log('警告：环境变量 DEEPSEEP_KEY 未设置，产物里的 AI Key 取自配置文件')
+  }
+  if (envJwtSecret) {
+    config.jwtSecret = envJwtSecret
+    log('已注入环境变量 JWT_SECRET')
+  } else {
+    log('警告：环境变量 JWT_SECRET 未设置，产物里的 jwtSecret 取自配置文件')
   }
   writeFileSync(
     path.join(releaseDir, 'config.json'),

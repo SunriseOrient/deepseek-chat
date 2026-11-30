@@ -111,18 +111,20 @@ const readUsers = (value: unknown): ConfigUser[] => {
 }
 
 /**
- * AI Key：优先取环境变量 DEEPSEEP_KEY（CI/Jenkins 的全局变量注入），其次取配置文件。
+ * 密钥读取：优先取环境变量（CI/Jenkins 的全局变量注入），其次取配置文件。
  * 两处都没有就报错，避免把占位值发到线上。
  */
-const readAiApiKey = (value: unknown): string => {
-  const fromEnv = (process.env.DEEPSEEP_KEY ?? process.env.DEEPSEEK_KEY ?? '').trim()
-  if (fromEnv) {
-    return fromEnv
+const readSecret = (envNames: string[], field: string, value: unknown): string => {
+  for (const name of envNames) {
+    const fromEnv = (process.env[name] ?? '').trim()
+    if (fromEnv) {
+      return fromEnv
+    }
   }
   if (typeof value === 'string' && value.trim() !== '') {
     return value
   }
-  return fail('缺少 AI Key：请设置环境变量 DEEPSEEP_KEY，或在配置里填写 aiApiKey')
+  return fail(`缺少 ${field}：请设置环境变量 ${envNames[0]}，或在配置里填写 ${field}`)
 }
 
 /** 读取并校验配置文件；任何字段缺失都直接退出，不做默认值兜底 */
@@ -155,13 +157,13 @@ export const loadConfig = (): Config => {
   return {
     host: process.env.CHAT_DEMO_HOST ?? readString(source.host, 'host', '127.0.0.1'),
     port,
-    jwtSecret: readString(source.jwtSecret, 'jwtSecret'),
+    jwtSecret: readSecret(['JWT_SECRET'], 'jwtSecret', source.jwtSecret),
     jwtTtlDays: readNumber(source.jwtTtlDays, 'jwtTtlDays', 30),
     aiApiOrigin: readString(source.aiApiOrigin, 'aiApiOrigin', 'https://api.deepseek.com').replace(
       /\/+$/,
       ''
     ),
-    aiApiKey: readAiApiKey(source.aiApiKey),
+    aiApiKey: readSecret(['DEEPSEEP_KEY', 'DEEPSEEK_KEY'], 'aiApiKey', source.aiApiKey),
     users: readUsers(source.users),
     // 相对路径按运行根目录解析，与启动时的工作目录无关
     databasePath: path.resolve(
