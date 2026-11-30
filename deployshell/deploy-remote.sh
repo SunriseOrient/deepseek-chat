@@ -47,11 +47,10 @@ STAGE_DIR="$CONTAINER_TMP/${PROJECT_NAME}-stage"
 
 echo "正在写入运行配置..."
 # 真值在部署时注入：部署机上的环境变量写进产物配置
-# DEEPSEEP_KEY / JWT_SECRET / CHAT_USERS（JSON 数组），没设置的就沿用包里的值
+# DEEPSEEP_KEY / JWT_SECRET，没设置的就沿用包里的值
 "$DOCKER_BIN" exec \
     -e DEEPSEEP_KEY="${DEEPSEEP_KEY:-}" \
     -e JWT_SECRET="${JWT_SECRET:-}" \
-    -e CHAT_USERS="${CHAT_USERS:-}" \
     "$CONTAINER_NAME" sh -c "cd '$STAGE_DIR' && node apply-secrets.mjs config.json"
 
 echo "正在校验运行配置..."

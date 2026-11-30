@@ -63,7 +63,7 @@ if (problems.length > 0) {
   for (const problem of problems) {
     err(`   - ${problem}`)
   }
-  err('   请设置环境变量 DEEPSEEP_KEY / JWT_SECRET / CHAT_USERS 后重新部署。')
+  err('   密钥：部署机上设置 DEEPSEEP_KEY / JWT_SECRET；账号：打包时带上口令参数。')
   process.exit(1)
 }
 

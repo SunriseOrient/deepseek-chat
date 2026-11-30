@@ -35,18 +35,30 @@ fi
 
 echo "✅ 构建完成"
 
-# 步骤3: 提示配置状态
+# 步骤3: 注入账号口令
 echo "========================================="
-echo "步骤3: 检查运行配置"
+echo "步骤3: 注入账号口令"
+
+# 账号写死一组，口令在打包时用命令行参数注入，算成哈希后写进产物配置
+ADMIN_PASSWORD="${1:-}"
+if [ -n "$ADMIN_PASSWORD" ]; then
+    node scripts/set-password.mjs release/config.json "$ADMIN_PASSWORD" "${2:-}"
+else
+    echo "⚠️  未提供口令参数，跳过注入（用法：bash deployshell/deploy-local.sh <口令>）"
+fi
+
+# 步骤4: 提示配置状态
+echo "========================================="
+echo "步骤4: 检查运行配置"
 
 # 打包阶段配置里是占位值属于正常状态，真值在部署时由部署机注入，这里只提示不拦截
 if ! node scripts/check-config.mjs release/config.json; then
     echo "⚠️  配置里还有占位值，部署时会由部署机的环境变量注入真值"
 fi
 
-# 步骤4: 创建临时打包目录
+# 步骤5: 创建临时打包目录
 echo "========================================="
-echo "步骤4: 创建临时打包目录"
+echo "步骤5: 创建临时打包目录"
 
 # 清理旧的临时目录（如果存在）
 if [ -d "$TEMP_DIR" ]; then
@@ -57,9 +69,9 @@ fi
 mkdir -p "$TEMP_DIR"
 echo "✅ 临时目录已创建: $TEMP_DIR"
 
-# 步骤5: 复制文件到临时目录
+# 步骤6: 复制文件到临时目录
 echo "========================================="
-echo "步骤5: 复制文件到临时目录"
+echo "步骤6: 复制文件到临时目录"
 
 # 只打包运行期需要的产物；data/ 是数据库，由部署端保留，不随包分发
 for item in index.js config.json package.json dist apply-secrets.mjs check-config.mjs; do
@@ -75,9 +87,9 @@ done
 
 echo "✅ 文件复制完成"
 
-# 步骤6: 打包临时目录
+# 步骤7: 打包临时目录
 echo "========================================="
-echo "步骤6: 打包文件"
+echo "步骤7: 打包文件"
 
 echo "正在打包..."
 tar -czf "$ARCHIVE" -C "$TEMP_DIR" .
