@@ -59,7 +59,9 @@ echo "正在恢复数据库目录..."
 
 echo "正在后台启动服务..."
 # 产物是自包含的单文件，不需要在容器内再装依赖
-"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "cd '$TARGET_DIR' && CHAT_DEMO_HOST='$APP_HOST' CHAT_DEMO_PORT='$APP_PORT' pm2 start index.js --name '$PROJECT_NAME' --update-env && pm2 save"
+# --instances 1：单实例。会话与附件都存在同一个 SQLite 文件里，多进程写会互相抢锁，
+# 所以固定用 pm2 的 fork 模式跑一个进程，不用 cluster 模式
+"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "cd '$TARGET_DIR' && CHAT_DEMO_HOST='$APP_HOST' CHAT_DEMO_PORT='$APP_PORT' pm2 start index.js --name '$PROJECT_NAME' --instances 1 --update-env && pm2 save && pm2 logs '$PROJECT_NAME' > '$LOG_PATH' 2>&1 &"
 
 echo "正在做健康检查..."
 HEALTH_CMD="node -e \"fetch('http://127.0.0.1:${APP_PORT}/api/health').then(r=>r.json()).then(j=>{console.log('健康检查通过: '+JSON.stringify(j))}).catch(e=>{console.error('健康检查失败: '+e.message);process.exit(1)})\""

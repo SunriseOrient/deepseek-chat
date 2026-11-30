@@ -74,8 +74,25 @@ bash deployshell/deploy-remote.sh /tmp/other.tar.gz
 3. **备份 `data/` 目录**（SQLite 数据库，会话与附件都在里面）；
 4. 清空 `/production/deepseek-chat` 并解压新产物；
 5. 把 `data/` 放回原位——重新部署不丢历史数据；
-6. `pm2 start index.js --name deepseek-chat`，并 `pm2 save`；
+6. `pm2 start index.js --name deepseek-chat --instances 1`，并 `pm2 save`；
 7. 轮询 `http://127.0.0.1:8091/api/health` 做健康检查，失败时打印最近 50 行日志并以非零码退出。
+
+## pm2 单实例
+
+进程由容器内的 pm2 托管，**固定单实例**（fork 模式，`--instances 1`），不用 cluster 模式：
+
+- 会话与附件都存在同一个 SQLite 文件（`data/chat.db`）里，多进程写会互相抢文件锁；
+- 登录令牌是无状态 JWT，横向扩容前还得先解决数据库，多开进程没有收益；
+- 容器内单端口单进程，日志与排查路径都更简单。
+
+```sh
+docker exec deepseek-chat pm2 list                       # 进程状态
+docker exec deepseek-chat pm2 logs deepseek-chat         # 实时日志
+docker exec deepseek-chat pm2 describe deepseek-chat     # 重启次数、内存占用
+docker exec deepseek-chat cat /tmp/deepseek-chat.log     # 部署脚本落盘的日志
+```
+
+`pm2 save` 已执行，容器重启时（镜像的 CMD 是 `pm2-runtime`）会自动恢复这个进程。
 
 可用环境变量覆盖默认值：
 
@@ -122,10 +139,8 @@ server {
 ## 排查
 
 ```sh
-docker exec deepseek-chat pm2 list                       # 进程状态
-docker exec deepseek-chat pm2 logs deepseek-chat         # 实时日志
-docker exec deepseek-chat pm2 describe deepseek-chat     # 重启次数、内存占用
 docker exec deepseek-chat ls -la /production/deepseek-chat
+docker exec deepseek-chat pm2 list
 ```
 
 常见问题：
