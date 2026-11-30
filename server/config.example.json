@@ -1,0 +1,19 @@
+{
+  "host": "127.0.0.1",
+  "port": 8091,
+  "jwtSecret": "换成一段足够长的随机字符串",
+  "jwtTtlDays": 30,
+  "aiApiOrigin": "https://api.deepseek.com",
+  "aiApiKey": "sk-换成真实的 AI Key",
+  "databasePath": "data/chat.db",
+  "users": [
+    {
+      "username": "admin",
+      "password": "改成登录口令"
+    },
+    {
+      "username": "scrypt 用户",
+      "passwordHash": "scrypt$16384$c2FsdA==$aGFzaA=="
+    }
+  ]
+}

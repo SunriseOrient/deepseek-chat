@@ -1,0 +1,20 @@
+node_modules/
+dist/
+build/
+.cache/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+tmp/
+
+# 服务端
+server/config.json
+server/data/
+server/dist-server/
+
+# 部署产物
+chat-demo.tar.gz
+temp_package/
+release/
