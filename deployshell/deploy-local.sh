@@ -35,32 +35,48 @@ fi
 
 echo "✅ 构建完成"
 
-# 步骤3: 注入账号口令
+# 步骤3: 注入账号与密钥
 echo "========================================="
-echo "步骤3: 注入账号口令"
+echo "步骤3: 注入账号与密钥"
 
-# 只有一个账号，口令在打包时用命令行参数注入，算成 scrypt 哈希写进产物配置
-# 参数：$1 口令
-ADMIN_PASSWORD="${1:-}"
-if [ -n "$ADMIN_PASSWORD" ]; then
-    node -e '
+# 账号与密钥全部来自环境变量：USER_NAME / PASSWORD / JWT_SECRET / DEEPSEEP_KEY
+# PASSWORD 也兼容命令行第一个参数，方便本地调试
+ADMIN_PASSWORD="${PASSWORD:-${1:-}}"
+export USER_NAME ADMIN_PASSWORD
+node -e '
 const { randomBytes, scryptSync } = require("node:crypto")
 const fs = require("node:fs")
-const [file, password] = process.argv.slice(1)
+const [file] = process.argv.slice(1)
 const N = 16384
+const env = (name) => (process.env[name] ?? "").trim()
 const config = JSON.parse(fs.readFileSync(file, "utf8"))
+
 const user = config.user ?? { username: "admin" }
-const salt = randomBytes(16)
-const hash = scryptSync(password, salt, 64, { N })
-user.passwordHash = `scrypt$${N}$${salt.toString("base64")}$${hash.toString("base64")}`
-delete user.password
+if (env("USER_NAME")) user.username = env("USER_NAME")
+if (env("PASSWORD")) {
+  const salt = randomBytes(16)
+  const hash = scryptSync(env("PASSWORD"), salt, 64, { N })
+  user.passwordHash = `scrypt$${N}$${salt.toString("base64")}$${hash.toString("base64")}`
+  delete user.password
+  process.stdout.write(`已写入环境变量 PASSWORD（用户 ${user.username}）\n`)
+}
 config.user = user
 delete config.users
+
+if (env("JWT_SECRET")) {
+  config.jwtSecret = env("JWT_SECRET")
+  process.stdout.write("已写入环境变量 JWT_SECRET\n")
+}
+if (env("DEEPSEEP_KEY")) {
+  config.aiApiKey = env("DEEPSEEP_KEY")
+  process.stdout.write("已写入环境变量 DEEPSEEP_KEY\n")
+}
+
 fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n")
-process.stdout.write(`已写入用户 ${user.username} 的口令哈希\n`)
-' release/config.json "$ADMIN_PASSWORD"
-else
-    echo "⚠️  未提供口令参数，跳过注入（用法：bash deployshell/deploy-local.sh <口令>）"
+' release/config.json
+
+if [ -z "$ADMIN_PASSWORD" ]; then
+    echo "⚠️  未设置 PASSWORD，账号口令保持配置里的原值"
 fi
 
 # 步骤4: 创建临时打包目录
