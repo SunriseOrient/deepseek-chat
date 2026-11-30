@@ -76,22 +76,21 @@ if (placeholder(config.jwtSecret)) problems.push('jwtSecret 缺失或仍是占�
 if (placeholder(config.aiApiKey)) problems.push('aiApiKey 缺失或仍是占位值')
 
 const EXAMPLE_HASH = 'scrypt$16384$c2FsdA==$aGFzaA=='
-if (!Array.isArray(config.users) || config.users.length === 0) {
-  problems.push('users 为空，没有可用账号')
+const user = config.user
+if (!user || typeof user !== 'object') {
+  problems.push('缺少 user')
 } else {
-  for (const user of config.users) {
-    if (typeof user.password === 'string' && user.password.includes('改成')) {
-      problems.push(`用户 ${user.username} 的 password 仍是占位值`)
-    }
-    if (user.password === EXAMPLE_HASH) {
-      problems.push(`用户 ${user.username} 的 password 用的是示例里公开的值`)
-    }
-    if (user.passwordHash === EXAMPLE_HASH) {
-      problems.push(`用户 ${user.username} 的 passwordHash 是示例里的假哈希`)
-    }
-    if (!user.password && !user.passwordHash) {
-      problems.push(`用户 ${user.username} 没有 password 或 passwordHash`)
-    }
+  if (typeof user.password === 'string' && user.password.includes('改成')) {
+    problems.push(`用户 ${user.username} 的 password 仍是占位值`)
+  }
+  if (user.password === EXAMPLE_HASH) {
+    problems.push(`用户 ${user.username} 的 password 用的是示例里公开的值`)
+  }
+  if (user.passwordHash === EXAMPLE_HASH) {
+    problems.push(`用户 ${user.username} 的 passwordHash 是示例里的假哈希`)
+  }
+  if (!user.password && !user.passwordHash) {
+    problems.push(`用户 ${user.username} 没有 password 或 passwordHash`)
   }
 }
 

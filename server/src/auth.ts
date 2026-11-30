@@ -83,9 +83,9 @@ export const tokenExpiresAt = (token: string): number | null => {
   }
 }
 
-/** 查找账号；用户名不存在返回 null */
+/** 查找账号；用户名不存在返回 null。配置里只有一个账号 */
 export const findUser = (config: Config, username: string): ConfigUser | null =>
-  config.users.find((user) => user.username === username) ?? null
+  config.user.username === username ? config.user : null
 
 /** 该用户实际使用的 AI Key：账号级配置优先于全局 */
 export const resolveAiKey = (config: Config, username: string): string =>

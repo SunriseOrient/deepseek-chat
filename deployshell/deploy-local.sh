@@ -39,30 +39,26 @@ echo "✅ 构建完成"
 echo "========================================="
 echo "步骤3: 注入账号口令"
 
-# 账号写死一组，口令在打包时用命令行参数注入，算成 scrypt 哈希写进产物配置
-# 参数：$1 口令  $2 用户名（可选，默认取配置里的第一个账号）
+# 只有一个账号，口令在打包时用命令行参数注入，算成 scrypt 哈希写进产物配置
+# 参数：$1 口令
 ADMIN_PASSWORD="${1:-}"
 if [ -n "$ADMIN_PASSWORD" ]; then
     node -e '
 const { randomBytes, scryptSync } = require("node:crypto")
 const fs = require("node:fs")
-const [file, password, username] = process.argv.slice(1)
+const [file, password] = process.argv.slice(1)
 const N = 16384
 const config = JSON.parse(fs.readFileSync(file, "utf8"))
-const users = Array.isArray(config.users) && config.users.length > 0 ? config.users : [{ username: "admin" }]
-const user = username ? users.find((u) => u.username === username) : users[0]
-if (!user) {
-  process.stderr.write(`配置里没有用户：${username}\n`)
-  process.exit(1)
-}
+const user = config.user ?? { username: "admin" }
 const salt = randomBytes(16)
 const hash = scryptSync(password, salt, 64, { N })
 user.passwordHash = `scrypt$${N}$${salt.toString("base64")}$${hash.toString("base64")}`
 delete user.password
-config.users = users
+config.user = user
+delete config.users
 fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n")
 process.stdout.write(`已写入用户 ${user.username} 的口令哈希\n`)
-' release/config.json "$ADMIN_PASSWORD" "${2:-}"
+' release/config.json "$ADMIN_PASSWORD"
 else
     echo "⚠️  未提供口令参数，跳过注入（用法：bash deployshell/deploy-local.sh <口令>）"
 fi

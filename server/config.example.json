@@ -4,10 +4,8 @@
   "jwtTtlDays": 30,
   "aiApiOrigin": "https://api.deepseek.com",
   "databasePath": "data/chat.db",
-  "users": [
-    {
-      "username": "admin",
-      "password": "改成登录口令"
-    }
-  ]
+  "user": {
+    "username": "admin",
+    "password": "改成登录口令"
+  }
 }

@@ -29,7 +29,8 @@ export type Config = {
   aiApiOrigin: string
   /** 全局 AI Key，登录后下发到浏览器内存 */
   aiApiKey: string
-  users: ConfigUser[]
+  /** 唯一的账号，不支持多用户 */
+  user: ConfigUser
   /** SQLite 数据库文件路径 */
   databasePath: string
   /** 前端产物目录；存在时由后端同源托管 */
@@ -80,34 +81,28 @@ const readNumber = (value: unknown, field: string, fallback?: number): number =>
   return fail(`${field} 必须是数字`)
 }
 
-const readUsers = (value: unknown): ConfigUser[] => {
-  if (!Array.isArray(value) || value.length === 0) {
-    return fail('users 必须是非空数组')
+/** 只支持一个账号：配置里是单个 user 对象，写成数组直接报错 */
+const readUser = (value: unknown): ConfigUser => {
+  if (Array.isArray(value)) {
+    return fail('user 必须是单个对象，不支持多用户')
   }
-  const names = new Set<string>()
-  return value.map((raw, index) => {
-    if (typeof raw !== 'object' || raw === null) {
-      return fail(`users[${index}] 必须是对象`)
-    }
-    const user = raw as Record<string, unknown>
-    const username = readString(user.username, `users[${index}].username`).trim()
-    if (names.has(username)) {
-      return fail(`用户名重复：${username}`)
-    }
-    names.add(username)
-    const password =
-      typeof user.password === 'string' && user.password !== '' ? user.password : undefined
-    const passwordHash =
-      typeof user.passwordHash === 'string' && user.passwordHash !== ''
-        ? user.passwordHash
-        : undefined
-    if (!password && !passwordHash) {
-      return fail(`users[${index}] 需要 password 或 passwordHash`)
-    }
-    const aiApiKey =
-      typeof user.aiApiKey === 'string' && user.aiApiKey !== '' ? user.aiApiKey : undefined
-    return { username, password, passwordHash, aiApiKey }
-  })
+  if (typeof value !== 'object' || value === null) {
+    return fail('user 必须是对象')
+  }
+  const user = value as Record<string, unknown>
+  const username = readString(user.username, 'user.username').trim()
+  const password =
+    typeof user.password === 'string' && user.password !== '' ? user.password : undefined
+  const passwordHash =
+    typeof user.passwordHash === 'string' && user.passwordHash !== ''
+      ? user.passwordHash
+      : undefined
+  if (!password && !passwordHash) {
+    return fail('user 需要 password 或 passwordHash')
+  }
+  const aiApiKey =
+    typeof user.aiApiKey === 'string' && user.aiApiKey !== '' ? user.aiApiKey : undefined
+  return { username, password, passwordHash, aiApiKey }
 }
 
 /**
@@ -164,7 +159,7 @@ export const loadConfig = (): Config => {
       ''
     ),
     aiApiKey: readSecret(['DEEPSEEP_KEY', 'DEEPSEEK_KEY'], 'aiApiKey', source.aiApiKey),
-    users: readUsers(source.users),
+    user: readUser(source.user ?? source.users),
     // 相对路径按运行根目录解析，与启动时的工作目录无关
     databasePath: path.resolve(
       runtimeDir,
