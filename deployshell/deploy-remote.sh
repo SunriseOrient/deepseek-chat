@@ -17,6 +17,8 @@ APP_HOST="${APP_HOST:-0.0.0.0}"
 # 容器内服务端口，需与 config.json 里的 port 一致
 APP_PORT="${APP_PORT:-3004}"
 DOCKER_BIN="${DOCKER_BIN:-/usr/local/bin/docker}"
+# 宿主机上的数据库备份目录（带时间戳，保留最近 10 份）
+BACKUP_ROOT="${BACKUP_ROOT:-/volume1/docker/${PROJECT_NAME}-backups}"
 
 # docker 命令位置可覆盖
 if [ ! -x "$DOCKER_BIN" ]; then
@@ -114,15 +116,51 @@ echo "正在停止容器内的 Node 进程..."
 "$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "pm2 delete all || true"
 
 echo "正在备份数据库目录..."
-# data/ 存放 SQLite，会话与附件都在里面，重新部署时必须保留
+# data/ 存放 SQLite，会话与附件都在里面，重新部署时必须保留。
+# 同时兼容重构前放在 server/data 的旧结构，避免跨结构升级时旧数据被删除。
 DATA_BACKUP="$CONTAINER_TMP/${PROJECT_NAME}-data-backup"
-"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "rm -rf '$DATA_BACKUP' && if [ -d '$TARGET_DIR/data' ]; then cp -a '$TARGET_DIR/data' '$DATA_BACKUP'; fi"
+"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "
+    rm -rf '$DATA_BACKUP' && mkdir -p '$DATA_BACKUP' && \
+    if [ -d '$TARGET_DIR/data' ]; then cp -a '$TARGET_DIR/data' '$DATA_BACKUP/data'; fi && \
+    if [ -d '$TARGET_DIR/server/data' ]; then cp -a '$TARGET_DIR/server/data' '$DATA_BACKUP/server-data'; fi
+"
+
+# 宿主机再留一份带时间戳的备份：容器重建、部署中断、误删都能找回
+BACKUP_TS="$(date +%Y%m%d-%H%M%S)"
+BACKUP_FILE="${PROJECT_NAME}-data-${BACKUP_TS}.tar.gz"
+mkdir -p "$BACKUP_ROOT"
+if "$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "cd '$DATA_BACKUP' && tar -czf '$CONTAINER_TMP/$BACKUP_FILE' ." >/dev/null 2>&1; then
+    "$DOCKER_BIN" cp "$CONTAINER_NAME:$CONTAINER_TMP/$BACKUP_FILE" "$BACKUP_ROOT/$BACKUP_FILE" >/dev/null 2>&1 || true
+    "$DOCKER_BIN" exec "$CONTAINER_NAME" rm -f "$CONTAINER_TMP/$BACKUP_FILE" >/dev/null 2>&1 || true
+    echo "✅ 数据库已备份: $BACKUP_ROOT/$BACKUP_FILE"
+    OLD_BACKUPS="$(ls -1t "$BACKUP_ROOT"/${PROJECT_NAME}-data-*.tar.gz 2>/dev/null | tail -n +11 || true)"
+    if [ -n "$OLD_BACKUPS" ]; then
+        printf '%s\n' "$OLD_BACKUPS" | while IFS= read -r old; do rm -f "$old"; done
+    fi
+fi
 
 echo "正在切换到新版本..."
 "$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "rm -rf '$TARGET_DIR' && mv '$STAGE_DIR' '$TARGET_DIR'"
 
 echo "正在恢复数据库目录..."
-"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "if [ -d '$DATA_BACKUP' ]; then rm -rf '$TARGET_DIR/data' && mv '$DATA_BACKUP' '$TARGET_DIR/data'; fi"
+# 优先恢复新结构的 data/；只有旧结构的 server-data 时迁移到新位置
+"$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "
+    if [ -d '$DATA_BACKUP/data' ]; then
+        rm -rf '$TARGET_DIR/data' && cp -a '$DATA_BACKUP/data' '$TARGET_DIR/data'
+    elif [ -d '$DATA_BACKUP/server-data' ]; then
+        rm -rf '$TARGET_DIR/data' && cp -a '$DATA_BACKUP/server-data' '$TARGET_DIR/data'
+    fi
+"
+# 有备份就必须恢复成功，否则中止启动，避免静默丢数据
+if "$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "[ -d '$DATA_BACKUP/data' ] || [ -d '$DATA_BACKUP/server-data' ]"; then
+    if ! "$DOCKER_BIN" exec "$CONTAINER_NAME" sh -c "[ -d '$TARGET_DIR/data' ]"; then
+        echo "❌ 错误: 数据库恢复失败，已中止启动。备份仍在容器 $DATA_BACKUP 与宿主机 $BACKUP_ROOT" >&2
+        exit 1
+    fi
+    echo "✅ 数据库已恢复"
+else
+    echo "ℹ️  没有历史数据目录，按首次部署处理"
+fi
 
 # 给进程留出真正退出的时间，再判断端口
 sleep 2
@@ -169,5 +207,6 @@ if [ "$HEALTHY" -ne 1 ]; then
 fi
 
 echo "部署完成，服务已在容器内运行。"
+echo "数据备份: $BACKUP_ROOT"
 echo "查看日志: docker exec $CONTAINER_NAME pm2 logs $PROJECT_NAME"
 echo "查看进程: docker exec $CONTAINER_NAME pm2 list"
