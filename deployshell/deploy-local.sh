@@ -40,6 +40,7 @@ echo "========================================="
 echo "步骤3: 注入账号与密钥"
 
 # 账号与密钥全部来自环境变量：USER_NAME / PASSWORD / JWT_SECRET / DEEPSEEP_KEY
+# 监听地址与端口同样可用 HOST/PORT 覆盖，默认按部署容器（0.0.0.0:3004）写入
 # PASSWORD 也兼容命令行第一个参数，方便本地调试
 ADMIN_PASSWORD="${PASSWORD:-${1:-}}"
 export USER_NAME ADMIN_PASSWORD
@@ -64,6 +65,10 @@ delete config.users
 
 if (env("JWT_SECRET")) config.jwtSecret = env("JWT_SECRET")
 if (env("DEEPSEEP_KEY")) config.aiApiKey = env("DEEPSEEP_KEY")
+
+config.host = env("HOST") || env("CHAT_DEMO_HOST") || "0.0.0.0"
+const port = Number(env("PORT") || env("CHAT_DEMO_PORT") || "3004")
+if (Number.isInteger(port) && port > 0 && port <= 65535) config.port = port
 
 fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n")
 process.stdout.write("config 常量:\n")
