@@ -70,10 +70,6 @@ const writeConfig = () => {
   const example = path.join(root, 'server', 'config.example.json')
   const source = path.join(root, 'server', 'config.json')
   const from = existsSync(source) ? source : example
-  if (!existsSync(source)) {
-    log('警告：server/config.json 不存在，已用 server/config.example.json 生成')
-    log('警告：该配置的 jwtSecret 与 aiApiKey 是占位值，仅供本地调试，不可用于部署')
-  }
   const config = JSON.parse(readFileSync(from, 'utf8'))
   // 产物的前端资源固定在 release/dist，相对运行根目录解析
   config.staticDir = 'dist'
@@ -99,7 +95,3 @@ writeFileSync(
   `${JSON.stringify({ type: 'module', private: true }, null, 2)}\n`,
   'utf8'
 )
-
-log('完成：')
-log('  node release/index.js    # 页面与 /api/* 同源同端口')
-log(`  端口取自 release/config.json，可用 CHAT_DEMO_HOST / CHAT_DEMO_PORT 覆盖`)

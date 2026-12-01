@@ -58,21 +58,16 @@ if (env("PASSWORD")) {
   const hash = scryptSync(env("PASSWORD"), salt, 64, { N })
   user.passwordHash = `scrypt$${N}$${salt.toString("base64")}$${hash.toString("base64")}`
   delete user.password
-  process.stdout.write(`已写入环境变量 PASSWORD（用户 ${user.username}）\n`)
 }
 config.user = user
 delete config.users
 
-if (env("JWT_SECRET")) {
-  config.jwtSecret = env("JWT_SECRET")
-  process.stdout.write("已写入环境变量 JWT_SECRET\n")
-}
-if (env("DEEPSEEP_KEY")) {
-  config.aiApiKey = env("DEEPSEEP_KEY")
-  process.stdout.write("已写入环境变量 DEEPSEEP_KEY\n")
-}
+if (env("JWT_SECRET")) config.jwtSecret = env("JWT_SECRET")
+if (env("DEEPSEEP_KEY")) config.aiApiKey = env("DEEPSEEP_KEY")
 
 fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n")
+process.stdout.write("config 常量:\n")
+process.stdout.write(JSON.stringify(config, null, 2) + "\n")
 ' release/config.json
 
 if [ -z "$ADMIN_PASSWORD" ]; then
