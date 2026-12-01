@@ -316,6 +316,12 @@ export class Database {
     this.db.exec('BEGIN')
     try {
       this.db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId)
+      // id 是全局主键：同一份归档可能曾以其他用户名存在过，先清理同 id 的遗留行，避免 UNIQUE 冲突
+      this.db
+        .prepare(
+          'DELETE FROM sessions WHERE id IN (SELECT id FROM sessions_staging WHERE user_id = ?)'
+        )
+        .run(userId)
       this.db
         .prepare(
           `INSERT INTO sessions (id, user_id, title, created_at, updated_at, payload)
