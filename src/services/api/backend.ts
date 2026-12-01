@@ -6,7 +6,7 @@ import { readLoginToken } from '../loginToken.js'
  */
 
 /** 后端接口前缀 */
-const BACKEND_BASE = '/api'
+const BACKEND_BASE = './api'
 
 export class BackendError extends Error {
   constructor(
