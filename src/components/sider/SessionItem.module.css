@@ -31,36 +31,12 @@
 }
 
 .title {
-  display: flex;
-  align-items: center;
-  gap: 4px;
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  line-height: 18px;
-}
-
-.titleText {
-  overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-/* 置顶标记 */
-.pin {
-  display: flex;
-  flex-shrink: 0;
-  color: var(--dsw-alias-brand-primary);
-
-  svg {
-    width: 14px;
-    height: 14px;
-  }
-}
-
-/* 选中态下沿用行文字颜色，避免与高亮背景冲突 */
-.active .pin {
-  color: inherit;
+  line-height: 18px;
 }
 
 .action {

@@ -128,6 +128,13 @@
   user-select: none;
 }
 
+/* 置顶区与时间分组之间的分隔线 */
+.divider {
+  height: 1px;
+  margin: 16px 10px;
+  background-color: var(--dsw-alias-border-l1);
+}
+
 .bottom {
   display: flex;
   flex-shrink: 0;

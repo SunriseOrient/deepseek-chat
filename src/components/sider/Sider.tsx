@@ -90,6 +90,7 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
                   onDelete={() => setDeleting(session)}
                 />
               ))}
+              {group.pinned ? <div className={styles.divider} /> : null}
             </div>
           ))}
         </div>

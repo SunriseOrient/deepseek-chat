@@ -8,7 +8,13 @@ const startOfDay = (time: number) => new Date(time).setHours(0, 0, 0, 0)
 
 /** 分组：置顶 / 今天 / 昨天 / 7 天内 / 30 天内 / 按月 */
 export const groupSessions = (sessions: SessionSummary[], now: number, t = translate) => {
-  const groups: { key: string; label: string; sessions: SessionSummary[] }[] = []
+  const groups: {
+    key: string
+    label: string
+    sessions: SessionSummary[]
+    /** 置顶分组：与后面的时间分组之间有一条分隔线 */
+    pinned?: boolean
+  }[] = []
   // 置顶会话脱离时间分组，单独排在最前面
   const pinned = sessions.filter((session) => session.pinned)
   if (pinned.length > 0) {
@@ -16,6 +22,7 @@ export const groupSessions = (sessions: SessionSummary[], now: number, t = trans
       key: 'sessionHistoryTimelineLabelPinned',
       label: t('sessionHistoryTimelineLabelPinned'),
       sessions: pinned,
+      pinned: true,
     })
   }
   for (const session of sessions) {

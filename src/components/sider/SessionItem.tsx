@@ -6,6 +6,7 @@ import {
   IconEllipsisOutline16,
   IconPinOutline16,
   IconTrashOutline16,
+  IconUnpinOutline16,
 } from '../base/icons.js'
 import { renameSession, selectSession, toggleSessionPin } from '../../services/chat/store.js'
 import type { SessionSummary } from '../../services/chat/types.js'
@@ -61,14 +62,7 @@ export const SessionItem = memo(function SessionItem({
         closeMobileSider()
       }}
     >
-      <div className={styles.title}>
-        {session.pinned ? (
-          <span className={styles.pin} title={t('sessionHistoryTimelineLabelPinned')}>
-            <IconPinOutline16 />
-          </span>
-        ) : null}
-        <span className={styles.titleText}>{displayTitle}</span>
-      </div>
+      <div className={styles.title}>{displayTitle}</div>
       {/* 菜单展开时保持操作组可见，否则锚点被隐藏会让菜单失去定位 */}
       <div
         className={clsx(styles.action, menuOpen && styles.actionOpen)}
@@ -88,7 +82,7 @@ export const SessionItem = memo(function SessionItem({
               label: session.pinned
                 ? t('sessionItemMenuUnpinOption')
                 : t('sessionItemMenuPinOption'),
-              icon: <IconPinOutline16 />,
+              icon: session.pinned ? <IconUnpinOutline16 /> : <IconPinOutline16 />,
               onSelect: () => toggleSessionPin(session.id),
             },
             {
