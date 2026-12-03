@@ -1,8 +1,13 @@
 import clsx from 'clsx'
 import { memo, useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
-import { IconEditOutline16, IconEllipsisOutline16, IconTrashOutline16 } from '../base/icons.js'
-import { renameSession, selectSession } from '../../services/chat/store.js'
+import {
+  IconEditOutline16,
+  IconEllipsisOutline16,
+  IconPinOutline16,
+  IconTrashOutline16,
+} from '../base/icons.js'
+import { renameSession, selectSession, toggleSessionPin } from '../../services/chat/store.js'
 import type { SessionSummary } from '../../services/chat/types.js'
 import { IconButton } from '../base/IconButton.js'
 import { Menu } from '../base/Menu.js'
@@ -56,7 +61,14 @@ export const SessionItem = memo(function SessionItem({
         closeMobileSider()
       }}
     >
-      <div className={styles.title}>{displayTitle}</div>
+      <div className={styles.title}>
+        {session.pinned ? (
+          <span className={styles.pin} title={t('sessionHistoryTimelineLabelPinned')}>
+            <IconPinOutline16 />
+          </span>
+        ) : null}
+        <span className={styles.titleText}>{displayTitle}</span>
+      </div>
       {/* 菜单展开时保持操作组可见，否则锚点被隐藏会让菜单失去定位 */}
       <div
         className={clsx(styles.action, menuOpen && styles.actionOpen)}
@@ -70,6 +82,14 @@ export const SessionItem = memo(function SessionItem({
               label: t('sessionItemMenuRenameOption'),
               icon: <IconEditOutline16 />,
               onSelect: () => setEditing(true),
+            },
+            {
+              key: 'pin',
+              label: session.pinned
+                ? t('sessionItemMenuUnpinOption')
+                : t('sessionItemMenuPinOption'),
+              icon: <IconPinOutline16 />,
+              onSelect: () => toggleSessionPin(session.id),
             },
             {
               key: 'delete',

@@ -242,6 +242,15 @@ export const IconPaperclipOutline16 = () => (
   </svg>
 )
 
+export const IconPinOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M10.6667 6V2.66667H11.3333V1.33333H4.66667V2.66667H5.33333V6C5.33333 7.10457 4.4381 8 3.33333 8V9.33333H6.66667V14H8V9.33333H11.3333V8C10.2286 8 9.33333 7.10457 9.33333 6H10.6667Z"
+      fill="currentColor"
+    />
+  </svg>
+)
+
 export const IconRefreshOutline16 = () => (
   <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path

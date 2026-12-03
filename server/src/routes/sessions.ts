@@ -28,6 +28,7 @@ export const readSessionBody = (body: unknown): SessionBody | null => {
     title: typeof title === 'string' ? title : '',
     createdAt,
     updatedAt,
+    pinned: raw.pinned === true,
   }
 }
 
@@ -73,15 +74,28 @@ export const registerSessionRoutes = (
     return reply.send({ updatedAt: session.updatedAt })
   })
 
-  /** 只改标题，用于列表元数据变更 */
+  /** 只改列表元数据：标题与置顶状态 */
   app.patch<{ Params: { id: string } }>('/api/sessions/:id', auth, async (request, reply) => {
     const body = (request.body ?? {}) as Record<string, unknown>
-    const title = typeof body.title === 'string' ? body.title : ''
-    const updated = db.renameSession(request.user.username, request.params.id, title)
-    if (!updated) {
-      return reply.code(404).send({ error: { message: '会话不存在' } })
+    const changed: { title?: string; pinned?: boolean } = {}
+    if (typeof body.title === 'string') {
+      const title = body.title
+      if (!db.renameSession(request.user.username, request.params.id, title)) {
+        return reply.code(404).send({ error: { message: '会话不存在' } })
+      }
+      changed.title = title
     }
-    return reply.send({ title })
+    if (typeof body.pinned === 'boolean') {
+      const pinned = body.pinned
+      if (!db.setSessionPinned(request.user.username, request.params.id, pinned)) {
+        return reply.code(404).send({ error: { message: '会话不存在' } })
+      }
+      changed.pinned = pinned
+    }
+    if (Object.keys(changed).length === 0) {
+      return reply.code(400).send({ error: { message: '没有可更新的字段' } })
+    }
+    return reply.send(changed)
   })
 
   /** 删除单个会话 */

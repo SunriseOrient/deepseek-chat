@@ -110,7 +110,10 @@ const getStreamController = (id: string) => {
 }
 
 const sameSummary = (a: SessionSummary, b: SessionSummary) =>
-  a.title === b.title && a.createdAt === b.createdAt && a.updatedAt === b.updatedAt
+  a.title === b.title &&
+  a.createdAt === b.createdAt &&
+  a.updatedAt === b.updatedAt &&
+  a.pinned === b.pinned
 
 const sessionAccess = new Map<string, number>()
 const unsavedSessions = new Set<string>()
@@ -506,6 +509,32 @@ export const renameSession = (id: string, title: string) => {
 }
 
 /**
+ * 切换置顶：置顶会话在列表顶部单独成组。
+ * 置顶状态属于列表元数据，单独写服务端，不会被会话内容的覆盖写冲掉。
+ */
+export const toggleSessionPin = (id: string) => {
+  if (get().importingHistory || deletingSessions.has(id)) {
+    return
+  }
+  const summary = get().sessions.find((session) => session.id === id)
+  if (!summary) {
+    return
+  }
+  const pinned = !summary.pinned
+  if (getSession(id)) {
+    updateSession(id, (session) => ({ ...session, pinned }))
+    persist(id)
+  } else {
+    set((state) => ({
+      sessions: state.sessions.map((session) =>
+        session.id === id ? { ...session, pinned } : session
+      ),
+    }))
+  }
+  void db.setSessionPinned(id, pinned).catch(db.reportStorageError('pin session'))
+}
+
+/**
  * 删除会话；本地原件仅在没有其他会话引用时清理。远端文件不删：导入、编辑、重新生成都会复用同一个附件，
  * 同一服务端文件可能被多个会话引用，不维护引用计数。
  */
@@ -596,6 +625,7 @@ export const sendMessage = (targetSessionId: string | null) => {
       title: '',
       createdAt: now,
       updatedAt: now,
+      pinned: false,
       messages: [],
       rootMessageId: null,
     }

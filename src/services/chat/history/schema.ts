@@ -237,12 +237,16 @@ export const checkManifest = (value: unknown): void => {
   }
 }
 
+/** 置顶标记是可选字段，旧归档没有时按未置顶处理 */
+const pinned: Read<boolean> = (value) =>
+  value === undefined || value === null ? false : boolean(value)
+
 export const readSessionIndex: Read<SessionIndexEntry[]> = list((value) => {
   const item = record(value)
   return {
     id: sessionId(item.id),
     title: nullable(string)(item.title),
-    pinned: false,
+    pinned: pinned(item.pinned),
     message_count: count(item.message_count),
     inserted_at: time(item.inserted_at),
     updated_at: time(item.updated_at),
@@ -254,7 +258,7 @@ export const readSessionFile: Read<SessionFile> = (value) => {
   return {
     id: sessionId(item.id),
     title: nullable(string)(item.title),
-    pinned: false,
+    pinned: pinned(item.pinned),
     current_message_id: count(item.current_message_id),
     inserted_at: time(item.inserted_at),
     updated_at: time(item.updated_at),

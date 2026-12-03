@@ -36,16 +36,25 @@ const attachmentsOf = (session: Session): Map<string, FileAttachment> => {
 /** 会话列表，按更新时间倒序 */
 export const loadSessionSummaries = async (): Promise<SessionSummary[]> => {
   const response = await backendRequest('/sessions')
-  return (await response.json()) as SessionSummary[]
+  const sessions = (await response.json()) as (Omit<SessionSummary, 'pinned'> & {
+    pinned?: boolean
+  })[]
+  // 旧服务端没有置顶字段，一律按未置顶处理
+  return sessions.map((session) => ({ ...session, pinned: session.pinned === true }))
 }
 
 /** 补齐提问的附件列表：服务端按原样保存，旧数据可能没有该字段 */
 const sanitizeSession = (session: Session): Session => {
-  if (!session.messages.some((message) => message.role === 'user' && !message.files)) {
+  const pinned = session.pinned === true
+  if (
+    pinned === session.pinned &&
+    !session.messages.some((message) => message.role === 'user' && !message.files)
+  ) {
     return session
   }
   return {
     ...session,
+    pinned,
     messages: session.messages.map((message) =>
       message.role === 'user' && !message.files ? { ...message, files: [] } : message
     ),
@@ -102,6 +111,15 @@ export const renameSession = async (id: string, title: string): Promise<void> =>
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ title }),
+  })
+}
+
+/** 只改置顶状态，用于列表元数据变更 */
+export const setSessionPinned = async (id: string, pinned: boolean): Promise<void> => {
+  await backendRequest(`/sessions/${encode(id)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pinned }),
   })
 }
 
