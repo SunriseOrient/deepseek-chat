@@ -45,6 +45,11 @@
   margin-left: 4px;
 }
 
+/* 菜单展开时保留操作组，保证菜单的锚点始终可测量 */
+.actionOpen {
+  display: flex;
+}
+
 .renameInput {
   box-sizing: border-box;
   width: 100%;

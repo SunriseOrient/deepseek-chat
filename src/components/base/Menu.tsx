@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useAnchoredPosition, useDismiss } from './anchored.js'
 import styles from './Menu.module.css'
@@ -15,9 +15,12 @@ export type MenuOption = {
 /** 点击触发，向下展开；点外部或 Esc 关闭 */
 export const Menu = ({
   options,
+  onOpenChange,
   children,
 }: {
   options: MenuOption[]
+  /** 展开状态变化时回调，便于外部把触发元素保持在可见状态 */
+  onOpenChange?: (open: boolean) => void
   children: (props: { open: boolean; toggle: () => void }) => ReactNode
 }) => {
   const [open, setOpen] = useState(false)
@@ -29,6 +32,10 @@ export const Menu = ({
   )
   useDismiss(open, [anchorRef, floatingRef], close)
 
+  useEffect(() => {
+    onOpenChange?.(open)
+  }, [onOpenChange, open])
+
   return (
     <>
       <span ref={anchorRef} className={styles.anchor}>
@@ -39,7 +46,7 @@ export const Menu = ({
             <div
               ref={floatingRef}
               className={styles.menu}
-              style={position ?? undefined}
+              style={position ?? { top: 0, left: 0, visibility: 'hidden' }}
               role="menu"
             >
               {options.map((option) => (

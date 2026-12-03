@@ -52,6 +52,9 @@ export type AnchoredOptions = {
 const clampLeft = (left: number, width: number) =>
   Math.max(VIEWPORT_PADDING, Math.min(left, window.innerWidth - width - VIEWPORT_PADDING))
 
+/** 锚点被隐藏（display: none）或脱离文档时量到的是空矩形 */
+const isEmptyRect = (rect: DOMRect) => rect.width === 0 && rect.height === 0
+
 const alignLeft = (anchor: DOMRect, width: number, align: Align, alignOffset: number) => {
   if (align === 'center') {
     return clampLeft(anchor.left + anchor.width / 2 - width / 2 + alignOffset, width)
@@ -98,6 +101,8 @@ export const useAnchoredPosition = <T extends HTMLElement, F extends HTMLElement
   const anchorRef = useRef<T | null>(null) as MutableRefObject<T | null>
   const floatingRef = useRef<F | null>(null) as MutableRefObject<F | null>
   const [position, setPosition] = useState<AnchoredPosition | null>(null)
+  /** 上一次量到的有效锚点位置，锚点被隐藏时用它兜底 */
+  const lastRectRef = useRef<DOMRect | null>(null)
 
   /** 位置没有实际变化时不更新状态，避免重新测量引起多余渲染 */
   const applyPosition = useCallback((next: AnchoredPosition) => {
@@ -128,7 +133,18 @@ export const useAnchoredPosition = <T extends HTMLElement, F extends HTMLElement
     if (!anchor || !floating) {
       return
     }
-    const rect = anchor.getBoundingClientRect()
+    const measured = anchor.getBoundingClientRect()
+    /*
+     * 锚点被隐藏时（悬停才显示的操作组、刚打开就失焦的按钮等）量到的是空矩形，
+     * 直接拿来定位会让浮层跑到左上角。此时沿用上一次有效位置。
+     */
+    const rect = isEmptyRect(measured) ? lastRectRef.current : measured
+    if (!rect) {
+      return
+    }
+    if (!isEmptyRect(measured)) {
+      lastRectRef.current = measured
+    }
     const spaceAbove = rect.top - offset - VIEWPORT_PADDING
     const spaceBelow = window.innerHeight - rect.bottom - offset - VIEWPORT_PADDING
 
