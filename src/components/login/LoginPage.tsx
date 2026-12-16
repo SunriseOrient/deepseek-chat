@@ -73,7 +73,8 @@ export const LoginPage = () => {
     }
   }
 
-  const message = failure ?? restoreError
+  // 通用错误（网络异常、会话恢复失败）与字段错误同样浮在框下，不占布局空间
+  const generalError = failure ?? restoreError
   const links = AGREEMENT_LINKS[locale]
 
   return (
@@ -137,17 +138,12 @@ export const LoginPage = () => {
               {showPassword ? t('loginHidePassword') : t('loginShowPassword')}
             </button>
           </div>
-          {passwordError ? (
+          {passwordError || generalError ? (
             <p className={styles.fieldError} role="alert">
-              {passwordError}
+              {passwordError ?? generalError}
             </p>
           ) : null}
         </div>
-        {message ? (
-          <p className={styles.error} role="alert">
-            {message}
-          </p>
-        ) : null}
         <p className={styles.notice}>
           {t('loginAgreementPrefix')}{' '}
           <a href={links.terms} target="_blank" rel="noreferrer noopener">

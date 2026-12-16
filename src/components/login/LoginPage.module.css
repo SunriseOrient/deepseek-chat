@@ -96,15 +96,15 @@
   color: var(--login-accent);
 }
 
-/* 字段：输入框与错误文案同属一块，错误紧贴输入框下方 */
+/* 字段：错误文案浮在输入框下方的空隙里，不占布局空间 */
 .field {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
 .field + .field {
-  margin-top: 20px;
+  margin-top: 26px;
 }
 
 .input,
@@ -211,22 +211,19 @@
   }
 }
 
+/* 错误提示绝对定位：出现与消失都不改变输入框及其下内容的布局 */
 .fieldError {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 2px;
   margin: 0;
   font-size: 13px;
-  line-height: 20px;
-  color: var(--login-error);
-}
-
-.error {
-  margin: 12px 0 0;
-  font-size: 13px;
-  line-height: 20px;
+  line-height: 18px;
   color: var(--login-error);
 }
 
 .notice {
-  margin: 22px 0 0;
+  margin: 30px 0 0;
   font-size: 13px;
   line-height: 22px;
   color: var(--login-text-dim);
