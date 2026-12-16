@@ -1,16 +1,5 @@
-/* 登录页视觉对齐 DeepSeek 官网：纯黑底 + 品牌蓝，胶囊输入框与胶囊主按钮 */
+/* 登录页视觉对齐 DeepSeek 官网：颜色全部走主题变量，深浅色随主题切换 */
 .page {
-  --login-bg: #000000;
-  --login-text: rgb(235, 238, 242);
-  --login-text-dim: rgba(235, 238, 242, 0.62);
-  --login-text-muted: rgba(235, 238, 242, 0.4);
-  --login-border: rgba(255, 255, 255, 0.14);
-  --login-field: rgba(255, 255, 255, 0.05);
-  --login-field-focus: rgba(255, 255, 255, 0.08);
-  --login-accent: rgb(77, 107, 254);
-  --login-accent-hover: rgb(94, 121, 255);
-  --login-error: rgb(255, 77, 79);
-
   position: fixed;
   inset: 0;
   display: flex;
@@ -18,8 +7,8 @@
   justify-content: center;
   padding: 24px;
   box-sizing: border-box;
-  background-color: var(--login-bg);
-  color: var(--login-text);
+  background-color: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
   overflow: auto;
 }
 
@@ -27,73 +16,16 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 360px;
+  max-width: 336px;
 }
 
-/* 入场：整块内容轻微上浮淡入，逐项错开 */
-.form > * {
-  animation: login-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-.form > :nth-child(1) {
-  animation-delay: 0.04s;
-}
-
-.form > :nth-child(2) {
-  animation-delay: 0.1s;
-}
-
-.form > :nth-child(3) {
-  animation-delay: 0.16s;
-}
-
-.form > :nth-child(4) {
-  animation-delay: 0.22s;
-}
-
-.form > :nth-child(5) {
-  animation-delay: 0.28s;
-}
-
-.form > :nth-child(6) {
-  animation-delay: 0.34s;
-}
-
-@keyframes login-rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .form > * {
-    animation: none;
-  }
-}
-
+/* 官网：logo 与首个输入框间距约 49px */
 .brand {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   margin-bottom: 48px;
-  color: var(--login-accent);
-}
-
-/* 官网字标为全小写，这里统一转小写显示 */
-.wordmark {
-  font-size: 30px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.5px;
-  text-transform: lowercase;
-  color: var(--login-accent);
+  color: var(--dsw-alias-brand-primary);
 }
 
 /* 字段：错误文案浮在输入框下方的空隙里，不占布局空间 */
@@ -104,7 +36,7 @@
 }
 
 .field + .field {
-  margin-top: 26px;
+  margin-top: 22px;
 }
 
 .input,
@@ -112,40 +44,33 @@
   box-sizing: border-box;
   width: 100%;
   height: 48px;
-  padding: 0 18px;
-  border-radius: 999px;
-  color: var(--login-text);
+  color: var(--dsw-alias-label-primary);
   font: inherit;
-  font-size: 15px;
-  line-height: 24px;
+  font-size: 14px;
+  line-height: 22px;
   outline: none;
-  transition:
-    border-color var(--ds-transition-duration) var(--ds-ease-in-out),
-    background-color var(--ds-transition-duration) var(--ds-ease-in-out),
-    box-shadow var(--ds-transition-duration) var(--ds-ease-in-out);
 
   &::placeholder {
-    color: var(--login-text-muted);
+    color: var(--dsw-alias-label-caption);
   }
 }
 
 .input {
-  border: 1px solid var(--login-border);
-  background-color: var(--login-field);
+  padding: 0 16px;
+  border-radius: 28px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background-color: var(--dsw-specific-login-input);
+  transition: border-color var(--ds-transition-duration) var(--ds-ease-in-out);
 
   &:focus {
-    border-color: var(--login-accent);
-    background-color: var(--login-field-focus);
-    box-shadow: 0 0 0 2px rgba(77, 107, 254, 0.14);
+    border-color: var(--dsw-alias-brand-primary);
   }
 }
 
 /* 校验失败：输入框描红，与官网错误态一致 */
 .inputInvalid,
 .inputInvalid:focus {
-  border-color: var(--login-error);
-  background-color: var(--login-field);
-  box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.14);
+  border-color: var(--dsw-alias-state-error-primary);
 }
 
 /* 带右侧操作的输入框组：密码框内放显示/隐藏密码 */
@@ -155,27 +80,20 @@
   box-sizing: border-box;
   width: 100%;
   height: 48px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 1px solid var(--login-border);
-  background-color: var(--login-field);
-  transition:
-    border-color var(--ds-transition-duration) var(--ds-ease-in-out),
-    background-color var(--ds-transition-duration) var(--ds-ease-in-out),
-    box-shadow var(--ds-transition-duration) var(--ds-ease-in-out);
+  padding: 0 16px;
+  border-radius: 28px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background-color: var(--dsw-specific-login-input);
+  transition: border-color var(--ds-transition-duration) var(--ds-ease-in-out);
 
   &:focus-within {
-    border-color: var(--login-accent);
-    background-color: var(--login-field-focus);
-    box-shadow: 0 0 0 2px rgba(77, 107, 254, 0.14);
+    border-color: var(--dsw-alias-brand-primary);
   }
 }
 
 .inputGroupInvalid,
 .inputGroupInvalid:focus-within {
-  border-color: var(--login-error);
-  background-color: var(--login-field);
-  box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.14);
+  border-color: var(--dsw-alias-state-error-primary);
 }
 
 .inputInner {
@@ -190,8 +108,8 @@
   flex: none;
   width: 1px;
   height: 18px;
-  margin: 0 14px;
-  background-color: var(--login-border);
+  margin: 0 14px 0 8px;
+  background-color: var(--dsw-alias-border-l2);
 }
 
 .inputAction {
@@ -199,7 +117,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: var(--login-accent);
+  color: var(--dsw-alias-brand-primary);
   font: inherit;
   font-size: 14px;
   line-height: 22px;
@@ -207,7 +125,7 @@
   transition: color var(--ds-transition-duration) var(--ds-ease-in-out);
 
   &:hover {
-    color: var(--login-accent-hover);
+    color: var(--dsw-alias-brand-text);
   }
 }
 
@@ -215,89 +133,54 @@
 .fieldError {
   position: absolute;
   top: calc(100% + 4px);
-  left: 2px;
+  left: 4px;
   margin: 0;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 18px;
-  color: var(--login-error);
+  color: var(--dsw-alias-state-error-primary);
 }
 
 .notice {
-  margin: 30px 0 0;
-  font-size: 13px;
-  line-height: 22px;
-  color: var(--login-text-dim);
+  margin: 22px 0 0;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--dsw-alias-label-tertiary);
 
   a {
-    color: var(--login-text);
+    color: var(--dsw-alias-label-primary);
     text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-color: rgba(235, 238, 242, 0.45);
-    transition: color var(--ds-transition-duration) var(--ds-ease-in-out);
-
-    &:hover {
-      color: var(--login-accent-hover);
-    }
+    text-underline-offset: 2px;
   }
 }
 
 .submit {
-  margin-top: 26px;
-  height: 46px;
-  padding: 0 16px;
+  margin-top: 46px;
+  height: 42px;
+  padding: 0 14px;
   border: none;
-  border-radius: 999px;
-  background-color: var(--login-accent);
+  border-radius: 4096px;
+  background-color: var(--dsw-alias-brand-primary);
   color: #ffffff;
   font: inherit;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 24px;
+  line-height: 22px;
   cursor: pointer;
   transition:
     background-color var(--ds-transition-duration) var(--ds-ease-in-out),
     opacity var(--ds-transition-duration) var(--ds-ease-in-out);
 
   &:hover:not(:disabled) {
-    background-color: var(--login-accent-hover);
+    background-color: var(--dsw-alias-button-primary-hover);
   }
 
   &:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(77, 107, 254, 0.4);
+    box-shadow: 0 0 0 2px var(--dsw-alias-button-primary-fill);
   }
 
   &:disabled {
-    opacity: 0.55;
+    opacity: 0.45;
     cursor: not-allowed;
-  }
-}
-
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 28px;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--login-text-muted);
-}
-
-.footerDivider {
-  opacity: 0.5;
-}
-
-.footerBy {
-  color: rgba(235, 238, 242, 0.28);
-}
-
-@media (max-width: 480px) {
-  .brand {
-    margin-bottom: 36px;
-  }
-
-  .wordmark {
-    font-size: 26px;
   }
 }

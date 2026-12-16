@@ -22,25 +22,11 @@
   flex-shrink: 0;
 }
 
-/* 品牌：图标 + 小写字标，官网同款 */
+/* 品牌：官网 143x23 字标（鲸鱼 + deepseek） */
 .brand {
   display: flex;
   align-items: center;
-  gap: 6px;
   min-width: 0;
-  color: var(--dsw-alias-brand-primary);
-}
-
-.brandName {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 20px;
-  line-height: 22px;
-  font-weight: 600;
-  letter-spacing: -0.4px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  text-transform: lowercase;
   color: var(--dsw-alias-brand-primary);
 }
 
@@ -92,7 +78,7 @@
   background: var(--dsw-alias-button-elevated-fill);
   color: var(--dsw-alias-label-primary);
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   user-select: none;

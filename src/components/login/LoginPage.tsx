@@ -4,7 +4,7 @@ import { useTranslate } from '../../i18n/index.js'
 import { BackendError } from '../../services/api/backend.js'
 import { login, useAuthStore } from '../../services/auth.js'
 import { useSettings } from '../../services/settings.js'
-import { IconDeepSeekLogo } from '../base/icons.js'
+import { IconDeepSeekWordmarkLarge } from '../base/icons.js'
 import styles from './LoginPage.module.css'
 
 /** 协议链接：按语言指向 DeepSeek 官方条款页 */
@@ -87,8 +87,7 @@ export const LoginPage = () => {
         }}
       >
         <div className={styles.brand}>
-          <IconDeepSeekLogo size={34} />
-          <span className={styles.wordmark}>{t('appName')}</span>
+          <IconDeepSeekWordmarkLarge />
         </div>
         <div className={styles.field}>
           <input
@@ -158,13 +157,6 @@ export const LoginPage = () => {
         <button className={styles.submit} type="submit" disabled={submitting}>
           {submitting ? t('loginSubmitting') : t('loginSubmit')}
         </button>
-        <div className={styles.footer}>
-          <span>{t('appName')}</span>
-          <span className={styles.footerDivider} aria-hidden="true">
-            |
-          </span>
-          <span className={styles.footerBy}>{t('appNameBy')}</span>
-        </div>
       </form>
     </div>
   )

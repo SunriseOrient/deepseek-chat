@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import {
-  IconDeepSeekLogo,
+  IconDeepSeekWordmark,
   IconEllipsisOutline16,
   IconListOutline16,
   IconLogoutOutline16,
@@ -94,8 +94,7 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
     <div className={clsx(styles.sider, mobile && styles.mobile)}>
       <div className={styles.top}>
         <div className={styles.brand}>
-          <IconDeepSeekLogo size={24} />
-          <span className={styles.brandName}>{t('appName')}</span>
+          <IconDeepSeekWordmark />
         </div>
         <div className={styles.topActions}>
           <IconButton

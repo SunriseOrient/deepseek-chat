@@ -1,6 +1,6 @@
 import { useIsMobile } from '../../app/viewport.js'
 import { useTranslate } from '../../i18n/index.js'
-import { IconDeepSeekLogo } from '../base/icons.js'
+import { IconDeepSeekWhale } from '../base/icons.js'
 import { ChatInput } from '../chatInput/ChatInput.js'
 import { MobileHeader } from './MobileHeader.js'
 import styles from './Welcome.module.css'
@@ -15,7 +15,7 @@ export const Welcome = () => {
       <div className={styles.welcome}>
         <div className={styles.greeting}>
           <span className={styles.greetingLogo}>
-            <IconDeepSeekLogo size={24} />
+            <IconDeepSeekWhale width={34} height={25} />
           </span>
           <span>{t('welcomeMessageChat250808')}</span>
         </div>
