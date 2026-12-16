@@ -1,10 +1,13 @@
 import type { zh } from './zh.js'
 
 export const en = {
-  welcomeMessageChat250808: 'How can I help you?',
+  welcomeMessageChat250808: 'Hello! How can I help you today?',
   contentCaveat: 'AI-generated, for reference only',
   expandSiderbarButton: 'Open sidebar',
   collapseSiderbarButton: 'Close sidebar',
+  searchChats: 'Search chats',
+  siderCollapsePinned: 'Collapse pinned chats',
+  siderExpandPinned: 'Expand pinned chats',
   newChat: 'New chat',
   untitledChat: 'New chat',
   sessionLoading: 'Loading chats...',
@@ -155,7 +158,7 @@ export const en = {
     'The selected files include unsupported formats. Please convert them and try again. Supported: PDF, DOC, XLSX, PPT, images, text, code, and more.',
   uploadFileStatusFailed: 'Upload failed',
   uploadRetry: '{message}. Click to retry',
-  chatInputPlaceholderChat: 'Enter a message',
+  chatInputPlaceholderChat: 'Message DeepSeek',
   deactivatedThinkTooltip: 'Think before responding to solve reasoning problems',
   thinkingSwitch: 'DeepThink',
   deactivatedSearchTooltip: 'Search the web when necessary',

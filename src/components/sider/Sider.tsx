@@ -1,13 +1,24 @@
 import clsx from 'clsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
-import { IconPanelLeftOutline16, IconSettingsOutline16, NewChatIcon } from '../base/icons.js'
+import {
+  IconDeepSeekLogo,
+  IconEllipsisOutline16,
+  IconListOutline16,
+  IconLogoutOutline16,
+  IconPanelLeftOutline16,
+  IconSearchOutline16,
+  IconSettingsOutline16,
+  NewChatIcon,
+} from '../base/icons.js'
 import { setSiderCollapsed } from '../../services/settings.js'
 import { groupSessions } from '../../services/chat/sessionGroups.js'
 import { newChat, removeSession, useChatStore } from '../../services/chat/store.js'
 import type { SessionSummary } from '../../services/chat/types.js'
+import { logout, useAuthStore } from '../../services/auth.js'
 import { Button } from '../base/Button.js'
 import { IconButton } from '../base/IconButton.js'
+import { Menu } from '../base/Menu.js'
 import { Modal } from '../base/Modal.js'
 import { showToast } from '../base/toastState.js'
 import { openSettings } from '../settings/settingsDialogState.js'
@@ -15,15 +26,21 @@ import { closeMobileSider, useMobileSider } from './mobileSiderState.js'
 import { SessionItem } from './SessionItem.js'
 import styles from './Sider.module.css'
 
-/** 展开的侧边栏：名称与收起按钮、开启新对话、按时间分组的会话列表、底部设置；移动端放在抽屉里，收起按钮关闭抽屉 */
+/** 展开的侧边栏：品牌与顶部操作、开启新对话、按时间分组的会话列表、底部用户菜单；移动端放在抽屉里，收起按钮关闭抽屉 */
 export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   const t = useTranslate()
   const sessions = useChatStore((state) => state.sessions)
   const activeId = useChatStore((state) => state.activeId)
+  const username = useAuthStore((state) => state.username)
   const [now, setNow] = useState(Date.now)
   const groups = useMemo(() => groupSessions(sessions, now, t), [sessions, now, t])
   const [deleting, setDeleting] = useState<SessionSummary | null>(null)
   const [deletePending, setDeletePending] = useState(false)
+  // 搜索框：展开后按标题过滤会话列表
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  // 置顶分组可收起，隐藏其中的会话
+  const [pinnedCollapsed, setPinnedCollapsed] = useState(false)
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
@@ -49,21 +66,70 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
     }
   }, [])
 
+  // 搜索时按标题过滤，空关键词显示全部
+  const visibleGroups = useMemo(() => {
+    const keyword = query.trim().toLowerCase()
+    return (
+      groups
+        .map((group) => ({
+          ...group,
+          sessions: keyword
+            ? group.sessions.filter((session) =>
+                (session.title || t('untitledChat')).toLowerCase().includes(keyword)
+              )
+            : group.sessions,
+        }))
+        .filter((group) => group.sessions.length > 0 || group.pinned)
+        // 置顶分组收起时只保留标题行
+        .map((group) => (group.pinned && pinnedCollapsed ? { ...group, sessions: [] } : group))
+    )
+  }, [groups, query, pinnedCollapsed, t])
+
+  const toggleSearch = () => {
+    setSearchOpen((open) => !open)
+    setQuery('')
+  }
+
   return (
     <div className={clsx(styles.sider, mobile && styles.mobile)}>
       <div className={styles.top}>
-        <div className={styles.appName}>
-          {t('appName')}
-          <span className={styles.appNameBy}>{t('appNameBy')}</span>
+        <div className={styles.brand}>
+          <IconDeepSeekLogo size={24} />
+          <span className={styles.brandName}>{t('appName')}</span>
         </div>
-        <IconButton
-          size="m"
-          icon={<IconPanelLeftOutline16 />}
-          tooltip={t('collapseSiderbarButton')}
-          tooltipPlacement="bottom"
-          onClick={() => (mobile ? closeMobileSider() : setSiderCollapsed(true))}
-        />
+        <div className={styles.topActions}>
+          <IconButton
+            size="m"
+            icon={<IconSearchOutline16 />}
+            tooltip={t('searchChats')}
+            tooltipPlacement="bottom"
+            onClick={toggleSearch}
+          />
+          <IconButton
+            size="m"
+            icon={<IconPanelLeftOutline16 />}
+            tooltip={t('collapseSiderbarButton')}
+            tooltipPlacement="bottom"
+            onClick={() => (mobile ? closeMobileSider() : setSiderCollapsed(true))}
+          />
+        </div>
       </div>
+      {searchOpen ? (
+        <input
+          className={styles.searchInput}
+          type="text"
+          value={query}
+          placeholder={t('searchChats')}
+          autoFocus
+          spellCheck={false}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              toggleSearch()
+            }
+          }}
+        />
+      ) : null}
       <button
         type="button"
         className={styles.newChat}
@@ -79,9 +145,24 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
       </button>
       <div className={styles.listWrap}>
         <div className={styles.list}>
-          {groups.map((group) => (
+          {visibleGroups.map((group) => (
             <div key={group.key} className={styles.section}>
-              <div className={styles.sectionHeader}>{group.label}</div>
+              <div className={styles.sectionHeader}>
+                <span className={styles.sectionLabel}>{group.label}</span>
+                {group.pinned ? (
+                  <button
+                    type="button"
+                    className={clsx(
+                      styles.sectionAction,
+                      pinnedCollapsed && styles.sectionActionOpen
+                    )}
+                    aria-label={pinnedCollapsed ? t('siderExpandPinned') : t('siderCollapsePinned')}
+                    onClick={() => setPinnedCollapsed((value) => !value)}
+                  >
+                    <IconListOutline16 />
+                  </button>
+                ) : null}
+              </div>
               {group.sessions.map((session) => (
                 <SessionItem
                   key={session.id}
@@ -96,12 +177,39 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
         </div>
       </div>
       <div className={styles.bottom}>
-        <button type="button" className={styles.settings} onClick={() => openSettings('general')}>
-          <span className={styles.settingsIcon}>
-            <IconSettingsOutline16 />
-          </span>
-          <span className={styles.settingsLabel}>{t('settings')}</span>
-        </button>
+        <div className={styles.user}>
+          <span className={styles.avatar}>{(username ?? '?').slice(0, 1).toUpperCase()}</span>
+          <span className={styles.userName}>{username}</span>
+          <Menu
+            side="top"
+            align="end"
+            options={[
+              {
+                key: 'settings',
+                label: t('settings'),
+                icon: <IconSettingsOutline16 />,
+                onSelect: () => openSettings('general'),
+              },
+              {
+                key: 'logout',
+                label: t('settingsLogout'),
+                icon: <IconLogoutOutline16 />,
+                danger: true,
+                onSelect: () => {
+                  void logout()
+                },
+              },
+            ]}
+          >
+            {({ toggle }) => (
+              <IconButton
+                icon={<IconEllipsisOutline16 />}
+                aria-label={t('more')}
+                onClick={toggle}
+              />
+            )}
+          </Menu>
+        </div>
       </div>
       {deleting ? (
         <Modal

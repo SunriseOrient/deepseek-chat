@@ -13,19 +13,29 @@
   width: 100%;
   max-width: var(--message-list-max-width);
   margin: auto;
-  padding: 0 32px 64px;
+  padding: 0 32px 32px;
 }
 
 .greeting {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   margin-bottom: 21px;
   font-size: 24px;
   line-height: 32px;
   font-weight: 600;
   text-align: center;
   color: var(--dsw-alias-label-primary);
+}
+
+/* 问候语前的品牌图标 */
+.greetingLogo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--dsw-alias-brand-primary);
 }
 
 @media (max-width: 439px) {

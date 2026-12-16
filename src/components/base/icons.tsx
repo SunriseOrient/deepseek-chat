@@ -481,6 +481,40 @@ export const IconSearchWarningOutline16 = () => (
   </svg>
 )
 
+/** 退出登录 */
+export const IconLogoutOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M6.5 2.5H3.8C2.79 2.5 2 3.29 2 4.3v7.4c0 1.01.79 1.8 1.8 1.8h2.7"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+    />
+    <path
+      d="M10.3 5.2L12.6 7.5L10.3 9.8M12.4 7.5H6.2"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+
+/** 清单：置顶分组右侧的收起/展开入口 */
+export const IconListOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="2.7" cy="4" r="1.1" fill="currentColor" />
+    <circle cx="2.7" cy="8" r="1.1" fill="currentColor" />
+    <circle cx="2.7" cy="12" r="1.1" fill="currentColor" />
+    <path
+      d="M6.5 4H14M6.5 8H14M6.5 12H14"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+    />
+  </svg>
+)
+
 /** 新对话 */
 export const NewChatIcon = () => {
   return (

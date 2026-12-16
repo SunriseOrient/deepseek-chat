@@ -12,15 +12,21 @@ export type MenuOption = {
   onSelect: () => void
 }
 
-/** 点击触发，向下展开；点外部或 Esc 关闭 */
+/** 点击触发，默认向下展开；点外部或 Esc 关闭 */
 export const Menu = ({
   options,
   onOpenChange,
+  side = 'bottom',
+  align = 'start',
   children,
 }: {
   options: MenuOption[]
   /** 展开状态变化时回调，便于外部把触发元素保持在可见状态 */
   onOpenChange?: (open: boolean) => void
+  /** 优先展开的方向，靠近视口边缘时自动翻面 */
+  side?: 'top' | 'bottom'
+  /** 相对触发元素的水平对齐方式 */
+  align?: 'start' | 'end'
   children: (props: { open: boolean; toggle: () => void }) => ReactNode
 }) => {
   const [open, setOpen] = useState(false)
@@ -28,7 +34,7 @@ export const Menu = ({
   // 左侧对齐并再左移 5px，让菜单文字与触发元素图标对齐
   const { anchorRef, floatingRef, position } = useAnchoredPosition<HTMLSpanElement, HTMLDivElement>(
     open,
-    { align: 'start', alignOffset: -5, offset: 4 }
+    { align, alignOffset: align === 'start' ? -5 : 0, offset: 4, side }
   )
   useDismiss(open, [anchorRef, floatingRef], close)
 

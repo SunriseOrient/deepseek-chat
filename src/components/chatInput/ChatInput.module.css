@@ -277,6 +277,12 @@
   transition-property: border, background;
   transition-duration: 0.2s;
 
+  /* 深色主题下官网用品牌蓝描边与文字 */
+  [data-ds-dark-theme] & {
+    border-color: rgba(103, 158, 254, 0.55);
+    color: var(--dsw-alias-brand-text);
+  }
+
   &:hover:not(:disabled) {
     background-color: var(--dsw-alias-interactive-bg-hover);
   }
@@ -325,8 +331,8 @@
     background: var(--dsw-alias-button-primary-hover);
   }
 
+  /* 空输入时按钮保持实心品牌蓝，仅用光标提示不可用，与官网一致 */
   &.disabled {
-    opacity: 0.4;
     cursor: not-allowed;
   }
 }
