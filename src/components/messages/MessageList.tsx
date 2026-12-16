@@ -8,6 +8,7 @@ import {
 import { selectMessageVersion } from '../../services/chat/store.js'
 import type { Session } from '../../services/chat/types.js'
 import { closeSearchPanel } from '../search/searchPanelState.js'
+import { clearMessageJump, useMessageJump } from '../search/conversationSearchState.js'
 import { AssistantMessage } from './AssistantMessage.js'
 import { ScrollToBottomContext } from './scrollContext.js'
 import { UserMessage } from './UserMessage.js'
@@ -100,6 +101,54 @@ export const MessageList = ({
   }, [session.id, lastMessageId, scrollToBottom])
 
   useEffect(closeSearchPanel, [session.id, lastMessageId])
+
+  const jumpTarget = useMessageJump((state) => state.target)
+
+  // 从搜索结果进入会话时滚到命中的消息；标题命中时不额外滚动
+  useEffect(() => {
+    if (!jumpTarget || jumpTarget.sessionId !== session.id) {
+      return
+    }
+    const messageId = jumpTarget.messageId
+    if (!messageId) {
+      clearMessageJump()
+      return
+    }
+    // 跳转期间不跟随底部，避免图片与折叠内容加载后又把视图拉回最下面
+    stickyRef.current = false
+    let lastTop: number | null = null
+    let stableCount = 0
+    let attempts = 0
+    const timer = window.setInterval(() => {
+      attempts += 1
+      const target = document.querySelector<HTMLElement>(
+        `[data-message-id="${CSS.escape(messageId)}"]`
+      )
+      const top = target?.getBoundingClientRect().top ?? null
+      // 等上方内容布局稳定（连续两次位置不变）再滚动，避免异步渲染把目标再次推走
+      if (top !== null && lastTop !== null && Math.abs(top - lastTop) < 1) {
+        stableCount += 1
+      } else {
+        stableCount = 0
+      }
+      lastTop = top
+      if (target && stableCount >= 3) {
+        // 超长消息把开头对齐到顶部，短消息居中显示
+        const block =
+          target.getBoundingClientRect().height > window.innerHeight * 0.6 ? 'start' : 'center'
+        target.scrollIntoView({ block })
+        window.clearInterval(timer)
+        clearMessageJump()
+        return
+      }
+      if (attempts >= 30) {
+        target?.scrollIntoView({ block: 'start' })
+        window.clearInterval(timer)
+        clearMessageJump()
+      }
+    }, 100)
+    return () => window.clearInterval(timer)
+  }, [jumpTarget, session.id, messages.length])
 
   const selectVersion = useCallback(
     (messageId: string, anchorTop: number) => {

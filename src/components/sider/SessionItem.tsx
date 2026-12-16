@@ -2,8 +2,10 @@ import clsx from 'clsx'
 import { memo, useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import {
+  IconCheckOutline14,
   IconEditOutline16,
   IconEllipsisOutline16,
+  IconMultiSelectOutline16,
   IconPinOutline16,
   IconTrashOutline16,
   IconUnpinOutline16,
@@ -18,10 +20,19 @@ import styles from './SessionItem.module.css'
 export const SessionItem = memo(function SessionItem({
   session,
   active,
+  selectMode = false,
+  selected = false,
+  onToggleSelect,
+  onMultiSelect,
   onDelete,
 }: {
   session: SessionSummary
   active: boolean
+  /** 多选模式下点击整行切换选中，不进入会话 */
+  selectMode?: boolean
+  selected?: boolean
+  onToggleSelect?: () => void
+  onMultiSelect?: () => void
   onDelete: () => void
 }) {
   const t = useTranslate()
@@ -51,6 +62,17 @@ export const SessionItem = memo(function SessionItem({
           }
         }}
       />
+    )
+  }
+
+  if (selectMode) {
+    return (
+      <div className={styles.item} role="button" aria-pressed={selected} onClick={onToggleSelect}>
+        <span className={clsx(styles.checkbox, selected && styles.checkboxChecked)}>
+          {selected ? <IconCheckOutline14 /> : null}
+        </span>
+        <div className={styles.title}>{displayTitle}</div>
+      </div>
     )
   }
 
@@ -84,6 +106,12 @@ export const SessionItem = memo(function SessionItem({
                 : t('sessionItemMenuPinOption'),
               icon: session.pinned ? <IconUnpinOutline16 /> : <IconPinOutline16 />,
               onSelect: () => toggleSessionPin(session.id),
+            },
+            {
+              key: 'multi-select',
+              label: t('sessionItemMenuMultiSelectOption'),
+              icon: <IconMultiSelectOutline16 />,
+              onSelect: () => onMultiSelect?.(),
             },
             {
               key: 'delete',

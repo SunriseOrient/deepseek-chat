@@ -32,15 +32,17 @@ export const readSessionBody = (body: unknown): SessionBody | null => {
   }
 }
 
-export const registerSessionRoutes = (
-  app: FastifyInstance,
-  config: Config,
-  db: Database
-): void => {
+export const registerSessionRoutes = (app: FastifyInstance, config: Config, db: Database): void => {
   const auth = { preHandler: requireAuth(config) }
 
   /** 会话列表，按更新时间倒序 */
   app.get('/api/sessions', auth, async (request) => db.listSessions(request.user.username))
+
+  /** 搜索对话：标题与消息内容，最多返回 10 条 */
+  app.get<{ Querystring: { q?: string } }>('/api/search', auth, async (request) => {
+    const query = typeof request.query.q === 'string' ? request.query.q : ''
+    return { results: query.trim() ? db.searchSessions(request.user.username, query) : [] }
+  })
 
   /** 完整会话 */
   app.get<{ Params: { id: string } }>('/api/sessions/:id', auth, async (request, reply) => {

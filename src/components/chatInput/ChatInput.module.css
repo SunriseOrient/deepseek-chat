@@ -8,6 +8,8 @@
   cursor: text;
   font-size: 16px;
   line-height: var(--line-height);
+  /* 顶部留 4px：与官网一致，textarea 顶部从外框内侧 5px 开始 */
+  padding-top: 4px;
   border-radius: 24px;
   border: 1px solid var(--dsw-alias-border-l2-darkmode-thin);
   background: var(--dsw-specific-input-major);
@@ -239,7 +241,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 4px;
   padding: 12px;
 }
 
@@ -262,14 +263,14 @@
   justify-content: center;
   gap: 4px;
   height: 34px;
-  padding: 0 12px;
+  padding: 0 10px;
   border-radius: 18px;
   border: 1px solid var(--dsw-alias-border-l2);
   background-color: transparent;
   color: var(--dsw-alias-label-primary);
   font: inherit;
   font-size: 13px;
-  line-height: 20px;
+  line-height: 24px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;

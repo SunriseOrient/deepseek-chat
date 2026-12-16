@@ -34,7 +34,8 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 2px;
+  gap: 0;
+  margin-right: -9px;
 }
 
 /* 搜索框：展开后按标题过滤会话 */
@@ -108,6 +109,49 @@
   margin-right: 6px;
 }
 
+/* 多选模式顶部的计数条：替换「开启新对话」按钮 */
+.selectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 0 0 10px;
+}
+
+.selectionCount {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+
+.selectionClose {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background-color: var(--dsw-specific-input-major);
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  transition: background-color var(--ds-transition-duration) var(--ds-ease-in-out);
+
+  &:hover {
+    background-color: var(--dsw-alias-interactive-bg-hover);
+  }
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
 .listWrap {
   position: relative;
   flex: 1;
@@ -125,8 +169,7 @@
 
 .section {
   position: relative;
-  margin-top: 16px;
-  padding-top: 4px;
+  margin-top: 20px;
 
   &:first-child {
     margin-top: 0;
@@ -163,8 +206,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
+  width: 12px;
+  height: 18px;
   padding: 0;
   border: none;
   border-radius: 6px;
@@ -191,7 +234,7 @@
 /* 置顶区与时间分组之间的分隔线 */
 .divider {
   height: 1px;
-  margin: 16px 10px;
+  margin: 16px 0 16px 10px;
   background-color: var(--dsw-alias-border-l1);
 }
 
@@ -208,7 +251,7 @@
   box-sizing: border-box;
   width: 100%;
   margin-block: auto;
-  padding: 6px 6px 6px 6px;
+  padding: 6px 4px 6px 6px;
   border-radius: 12px;
   color: var(--dsw-alias-label-primary);
   user-select: none;
@@ -223,8 +266,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--dsw-static-blue-400), var(--dsw-static-blue-600));
   font-size: 14px;
@@ -236,13 +279,62 @@
 .userName {
   flex: 1;
   min-width: 0;
-  margin-left: 10px;
+  margin-left: 8px;
   overflow: hidden;
   font-size: 14px;
   line-height: 22px;
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--dsw-alias-label-primary);
+}
+
+/* 多选模式底部操作栏：置顶/取消置顶 + 删除，替换用户区 */
+.batchBar {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  width: 100%;
+  height: 61px;
+  margin-block: auto;
+}
+
+.batchButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--ds-transition-duration) var(--ds-ease-in-out);
+
+  &:hover:not(:disabled) {
+    background-color: var(--dsw-specific-sidebar-nav-item-hover);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.batchDelete {
+  color: var(--dsw-alias-state-error-primary);
 }
 
 .collapsed {

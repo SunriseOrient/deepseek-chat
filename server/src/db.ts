@@ -31,6 +31,54 @@ export type StoredFile = {
   blob: Uint8Array
 }
 
+/** 对话搜索结果：标题命中或某条消息内容命中 */
+export type MessageSearchHit = {
+  sessionId: string
+  title: string
+  updatedAt: number
+  /** 标题命中时为 null */
+  messageId: string | null
+  role: 'title' | 'user' | 'assistant'
+  snippet: string
+  matchStart: number
+  matchLength: number
+}
+
+/** 从会话消息里取出可搜索的纯文本 */
+const messageText = (message: Record<string, unknown>): string => {
+  if (message.role === 'user') {
+    return typeof message.content === 'string' ? message.content : ''
+  }
+  if (message.role !== 'assistant' || !Array.isArray(message.blocks)) {
+    return ''
+  }
+  return (message.blocks as { type?: unknown; text?: unknown }[])
+    .filter((block) => block.type === 'text' && typeof block.text === 'string')
+    .map((block) => block.text as string)
+    .join('\n\n')
+}
+
+/** 截取匹配位置附近的片段，和官网一样两端带省略号 */
+const makeSnippet = (
+  text: string,
+  index: number,
+  length: number
+): { snippet: string; matchStart: number; matchLength: number } => {
+  const flat = text.replace(/\s+/g, ' ')
+  // 空白折叠后下标会漂移，重新在折叠文本里定位一次
+  const keyword = text.slice(index, index + length).replace(/\s+/g, ' ')
+  const at = Math.max(0, flat.indexOf(keyword))
+  const start = Math.max(0, at - 24)
+  const end = Math.min(flat.length, at + keyword.length + 44)
+  const body = flat.slice(start, end)
+  const snippet = `${start > 0 ? '...' : ''}${body}${end < flat.length ? '...' : ''}`
+  return {
+    snippet,
+    matchStart: (start > 0 ? 3 : 0) + (at - start),
+    matchLength: keyword.length,
+  }
+}
+
 type SessionRow = {
   id: string
   title: string
@@ -142,9 +190,10 @@ export class Database {
     }
     const pinned = row.pinned === 1
     const parsed = JSON.parse(row.payload) as unknown
-    const payload = (
-      typeof parsed === 'object' && parsed !== null ? parsed : {}
-    ) as Record<string, unknown>
+    const payload = (typeof parsed === 'object' && parsed !== null ? parsed : {}) as Record<
+      string,
+      unknown
+    >
     // 置顶状态以列为准，详情里的标记与列表保持一致
     payload.pinned = pinned
     return {
@@ -218,9 +267,9 @@ export class Database {
    * 只有扫描剩余会话的消息才能确定哪些还能删。
    */
   private deleteOrphanFiles = (userId: string): void => {
-    const rows = this.db
-      .prepare('SELECT payload FROM sessions WHERE user_id = ?')
-      .all(userId) as { payload: string }[]
+    const rows = this.db.prepare('SELECT payload FROM sessions WHERE user_id = ?').all(userId) as {
+      payload: string
+    }[]
     const referenced = new Set<string>()
     for (const row of rows) {
       let messages: unknown
@@ -245,9 +294,9 @@ export class Database {
         }
       }
     }
-    const stored = this.db
-      .prepare('SELECT id FROM files WHERE user_id = ?')
-      .all(userId) as { id: string }[]
+    const stored = this.db.prepare('SELECT id FROM files WHERE user_id = ?').all(userId) as {
+      id: string
+    }[]
     for (const { id } of stored) {
       if (!referenced.has(id)) {
         this.db.prepare('DELETE FROM files WHERE user_id = ? AND id = ?').run(userId, id)
@@ -345,6 +394,83 @@ export class Database {
       throw error
     }
     return sessions.length
+  }
+
+  /**
+   * 搜索会话标题与消息内容。标题命中和同一会话内的消息命中共存，
+   * 结果按会话更新时间倒序，最多返回 limit 条。
+   */
+  searchSessions = (userId: string, query: string, limit = 10): MessageSearchHit[] => {
+    const keyword = query.trim().toLowerCase()
+    if (!keyword) {
+      return []
+    }
+    const rows = this.db
+      .prepare(
+        'SELECT id, title, updated_at, payload FROM sessions WHERE user_id = ? ORDER BY updated_at DESC'
+      )
+      .all(userId) as { id: string; title: string; updated_at: number; payload: string }[]
+    const hits: MessageSearchHit[] = []
+    for (const row of rows) {
+      if (hits.length >= limit) {
+        break
+      }
+      const title = row.title ?? ''
+      const titleIndex = title.toLowerCase().indexOf(keyword)
+      if (titleIndex >= 0) {
+        hits.push({
+          sessionId: row.id,
+          title,
+          updatedAt: row.updated_at,
+          messageId: null,
+          role: 'title',
+          snippet: title,
+          matchStart: titleIndex,
+          matchLength: query.trim().length,
+        })
+        if (hits.length >= limit) {
+          break
+        }
+      }
+      let messages: unknown
+      try {
+        messages = (JSON.parse(row.payload) as { messages?: unknown }).messages
+      } catch {
+        continue
+      }
+      if (!Array.isArray(messages)) {
+        continue
+      }
+      for (const raw of messages) {
+        if (hits.length >= limit) {
+          break
+        }
+        if (typeof raw !== 'object' || raw === null) {
+          continue
+        }
+        const message = raw as Record<string, unknown>
+        const text = messageText(message)
+        if (!text) {
+          continue
+        }
+        const index = text.toLowerCase().indexOf(keyword)
+        if (index < 0 || typeof message.id !== 'string') {
+          continue
+        }
+        const { snippet, matchStart, matchLength } = makeSnippet(text, index, query.trim().length)
+        hits.push({
+          sessionId: row.id,
+          title,
+          updatedAt: row.updated_at,
+          messageId: message.id,
+          role: message.role === 'user' ? 'user' : 'assistant',
+          snippet,
+          matchStart,
+          matchLength,
+        })
+      }
+    }
+    return hits
   }
 
   /**
