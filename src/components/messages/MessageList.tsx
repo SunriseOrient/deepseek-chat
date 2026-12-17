@@ -10,6 +10,7 @@ import type { Session } from '../../services/chat/types.js'
 import { closeSearchPanel } from '../search/searchPanelState.js'
 import { clearMessageJump, useMessageJump } from '../search/conversationSearchState.js'
 import { AssistantMessage } from './AssistantMessage.js'
+import { QuestionNav } from './QuestionNav.js'
 import { ScrollToBottomContext } from './scrollContext.js'
 import { UserMessage } from './UserMessage.js'
 import type { Message } from '../../services/chat/types.js'
@@ -190,6 +191,9 @@ export const MessageList = ({
 
   const lastIndex = messages.length - 1
   const uploadRetryId = getUploadRetryId(messages, streaming)
+  const questions = messages
+    .filter((message) => message.role === 'user' && message.content.trim() !== '')
+    .map((message) => ({ id: message.id, text: (message as { content: string }).content.trim() }))
   return (
     <ScrollToBottomContext.Provider value={scrollToBottom}>
       <div ref={isMobile ? undefined : scrollRef} className={styles.container}>
@@ -225,6 +229,7 @@ export const MessageList = ({
         </div>
         {footer}
       </div>
+      <QuestionNav questions={questions} scrollRef={scrollRef} />
     </ScrollToBottomContext.Provider>
   )
 }

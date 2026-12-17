@@ -1,0 +1,200 @@
+/* 右侧会话提问导航：竖条 + 悬停展开的提问列表，尺寸对齐官网 */
+.nav {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  z-index: 5;
+  width: 34px;
+  height: 300px;
+  transform: translateY(-50%);
+
+  &:hover .panel,
+  &:focus-within .panel {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(-50%);
+  }
+}
+
+/* 竖条：默认只显示刻度，深浅色半透明毛玻璃底 */
+.rail {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: 34px;
+  height: 292px;
+  border-radius: 16px;
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(5px);
+  overflow-y: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-ds-dark-theme] & {
+    background-color: rgba(21, 21, 23, 0.6);
+  }
+}
+
+/* 刻度条目固定 30px 一行，少量提问时在竖条内垂直居中 */
+.railList {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  margin-block: auto;
+}
+
+.railItem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.dash {
+  display: block;
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: rgba(0, 0, 0, 0.16);
+  transition:
+    width var(--ds-transition-duration) var(--ds-ease-in-out),
+    height var(--ds-transition-duration) var(--ds-ease-in-out),
+    background-color var(--ds-transition-duration) var(--ds-ease-in-out);
+
+  [data-ds-dark-theme] & {
+    background-color: rgba(255, 255, 255, 0.2);
+  }
+}
+
+.railItemActive .dash {
+  width: 12px;
+  height: 3px;
+  background-color: var(--dsw-alias-brand-text);
+}
+
+/* 悬停展开的提问列表：位于竖条左侧，与竖条右边缘对齐 */
+.panel {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 242px;
+  max-height: 302px;
+  padding: 15px 6px 15px 24px;
+  border-radius: 16px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  background-color: #ffffff;
+  box-shadow: var(--dsw-shadow-lv3);
+  overflow-y: auto;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-50%) translateX(6px);
+  transition:
+    opacity 0.2s var(--ds-ease-in-out),
+    transform 0.2s var(--ds-ease-in-out),
+    visibility 0.2s;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-ds-dark-theme] & {
+    background-color: rgb(35, 35, 36);
+  }
+}
+
+.panelList {
+  display: flex;
+  flex-direction: column;
+}
+
+.panelRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 100%;
+  height: 30px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover .panelLabel {
+    color: var(--dsw-alias-label-primary);
+  }
+
+  &:hover .dash {
+    background-color: var(--dsw-alias-label-primary);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.panelLabel {
+  max-width: 182px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dsw-alias-label-tertiary);
+  transition: color var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+
+.panelDash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 20px;
+}
+
+.panelRowActive .panelLabel {
+  color: var(--dsw-alias-brand-text);
+  font-weight: 500;
+}
+
+.panelRowActive .dash {
+  width: 12px;
+  height: 3px;
+  background-color: var(--dsw-alias-brand-text);
+}
+
+.panelRowActive:hover .dash {
+  background-color: var(--dsw-alias-brand-text);
+}
+
+@media not all and (min-width: 768px) {
+  .nav {
+    display: none;
+  }
+}

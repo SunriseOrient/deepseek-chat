@@ -8,6 +8,7 @@ export const en = {
   searchChats: 'Search chats',
   searchChatPlaceholder: 'Search chats...',
   searchNoResults: 'No results',
+  questionNavLabel: 'Question navigation',
   selectedSessionsCount: '{count} selected',
   selectConversations: 'Select chats',
   newChat: 'New chat',
