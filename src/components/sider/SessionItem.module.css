@@ -89,6 +89,11 @@
 
 @media (hover: none) {
   .action {
+    display: none;
+  }
+
+  .item.active .action,
+  .item .actionOpen {
     display: flex;
   }
 }

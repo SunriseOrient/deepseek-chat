@@ -147,61 +147,85 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
     }
   }
 
+  const selectionHeader = (
+    <div className={styles.selectionHeader}>
+      <span className={styles.selectionCount}>
+        {selectedSessions.length > 0
+          ? t('selectedSessionsCount', { count: selectedSessions.length })
+          : t('selectConversations')}
+      </span>
+      <button
+        type="button"
+        className={styles.selectionClose}
+        aria-label={t('close')}
+        onClick={exitSelection}
+      >
+        <IconCloseOutline16 />
+      </button>
+    </div>
+  )
+
   return (
-    <div className={styles.sider}>
-      <div className={styles.top}>
-        <div className={styles.brand}>
-          <IconDeepSeekWordmark />
-        </div>
-        <div className={styles.topActions}>
-          {selectMode ? null : (
-            <IconButton
-              size="m"
-              icon={<IconSearchOutline16 />}
-              tooltip={t('searchChats')}
-              tooltipPlacement="bottom"
-              onClick={() => openConversationSearch()}
-            />
-          )}
-          <IconButton
-            size="m"
-            icon={<IconPanelLeftOutline16 />}
-            tooltip={t('collapseSiderbarButton')}
-            tooltipPlacement="bottom"
-            onClick={() => (mobile ? closeMobileSider() : setSiderCollapsed(true))}
-          />
-        </div>
-      </div>
-      {selectMode ? (
-        <div className={styles.selectionHeader}>
-          <span className={styles.selectionCount}>
-            {selectedSessions.length > 0
-              ? t('selectedSessionsCount', { count: selectedSessions.length })
-              : t('selectConversations')}
-          </span>
+    <div className={clsx(styles.sider, mobile && styles.mobileLayout)}>
+      {mobile ? (
+        selectMode ? (
+          selectionHeader
+        ) : (
           <button
             type="button"
-            className={styles.selectionClose}
-            aria-label={t('close')}
-            onClick={exitSelection}
+            className={styles.mobileSearch}
+            onClick={() => {
+              closeMobileSider()
+              openConversationSearch()
+            }}
           >
-            <IconCloseOutline16 />
+            <IconSearchOutline16 />
+            <span>{t('searchChatPlaceholder')}</span>
           </button>
-        </div>
+        )
       ) : (
-        <button
-          type="button"
-          className={styles.newChat}
-          onClick={() => {
-            newChat()
-            closeMobileSider()
-          }}
-        >
-          <span className={styles.newChatIcon}>
-            <NewChatIcon />
-          </span>
-          {t('newChat')}
-        </button>
+        <>
+          <div className={styles.top}>
+            <div className={styles.brand}>
+              <IconDeepSeekWordmark />
+            </div>
+            <div className={styles.topActions}>
+              {selectMode ? null : (
+                <IconButton
+                  size="m"
+                  icon={<IconSearchOutline16 />}
+                  tooltip={t('searchChats')}
+                  tooltipPlacement="bottom"
+                  onClick={() => openConversationSearch()}
+                />
+              )}
+              <IconButton
+                size="m"
+                icon={<IconPanelLeftOutline16 />}
+                tooltip={t('collapseSiderbarButton')}
+                tooltipPlacement="bottom"
+                onClick={() => setSiderCollapsed(true)}
+              />
+            </div>
+          </div>
+          {selectMode ? (
+            selectionHeader
+          ) : (
+            <button
+              type="button"
+              className={styles.newChat}
+              onClick={() => {
+                newChat()
+                closeMobileSider()
+              }}
+            >
+              <span className={styles.newChatIcon}>
+                <NewChatIcon />
+              </span>
+              {t('newChat')}
+            </button>
+          )}
+        </>
       )}
       <div className={styles.listWrap}>
         <div className={styles.list}>
@@ -370,18 +394,12 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   )
 }
 
-/** 移动端抽屉：始终渲染以便做滑入/淡出动画，点遮罩关闭。 */
+/** 移动端宽抽屉：始终渲染，展开时滑入，主内容同步右移缩小成卡片（点主内容关闭）。 */
 export const MobileSider = () => {
   const open = useMobileSider((state) => state.open)
   return (
-    <>
-      <div
-        className={clsx(styles.drawerMask, open && styles.drawerMaskOpen)}
-        onClick={closeMobileSider}
-      />
-      <div className={clsx(styles.drawer, open && styles.drawerOpen)} aria-hidden={!open}>
-        <Sider mobile />
-      </div>
-    </>
+    <div className={clsx(styles.drawer, open && styles.drawerOpen)} aria-hidden={!open}>
+      <Sider mobile />
+    </div>
   )
 }

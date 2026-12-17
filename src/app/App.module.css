@@ -40,6 +40,7 @@
   flex-direction: column;
   flex: 1;
   min-width: 0;
+  background-color: var(--dsw-alias-bg-base);
 }
 
 .content {
@@ -86,6 +87,25 @@
     top: var(--app-viewport-top, 0px);
     bottom: auto;
     height: var(--app-viewport-height, 100dvh);
+  }
+
+  /* 小屏菜单展开：主内容右移 80vw 并缩放到 0.96，圆角卡片化并淡出（官网手机样式） */
+  .main {
+    z-index: 2;
+    transform-origin: center center;
+    transition:
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      border-radius 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .mainShifted {
+    transform: translateX(80vw) scale(0.96);
+    border-radius: 40px;
+    overflow: hidden;
+    opacity: 0.3;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
   }
 
   @supports not (height: 100dvh) {

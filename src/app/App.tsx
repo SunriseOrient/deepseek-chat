@@ -26,7 +26,7 @@ import { restoreSession, useAuthStore } from '../services/auth.js'
 import { Button } from '../components/base/Button.js'
 import { stopReadAloud } from '../services/speech/readAloud.js'
 import { CollapsedSider } from '../components/sider/CollapsedSider.js'
-import { closeMobileSider } from '../components/sider/mobileSiderState.js'
+import { closeMobileSider, useMobileSider } from '../components/sider/mobileSiderState.js'
 import { MobileSider, Sider } from '../components/sider/Sider.js'
 import styles from './App.module.css'
 
@@ -56,6 +56,8 @@ export const App = () => {
   // 登录状态：未登录时只显示登录页，登录后才初始化会话
   const authStatus = useAuthStore((state) => state.status)
   const username = useAuthStore((state) => state.username)
+  // 小屏菜单展开时主内容右移缩小成卡片，点击主内容可关闭菜单
+  const mobileSiderOpen = useMobileSider((state) => state.open)
 
   usePreventPageScroll(isMobile)
 
@@ -129,7 +131,10 @@ export const App = () => {
             </div>
           </div>
         )}
-        <main className={styles.main}>
+        <main
+          className={clsx(styles.main, isMobile && mobileSiderOpen && styles.mainShifted)}
+          onClick={isMobile && mobileSiderOpen ? closeMobileSider : undefined}
+        >
           {saveError ? (
             <div className={styles.saveError} role="alert">
               <span>{t('sessionSaveFailed')}</span>
