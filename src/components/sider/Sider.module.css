@@ -397,6 +397,12 @@
   transform: translateX(0);
 }
 
+/* 拖拽中：关闭过渡，位置由 --mobile-drawer-p（0~1）直接决定 */
+[data-drawer-dragging] .drawer {
+  transition: none;
+  transform: translateX(calc(-80vw + 80vw * var(--mobile-drawer-p, 0)));
+}
+
 /* 小屏抽屉内部：顶部为搜索胶囊，不显示品牌行与开启新对话按钮 */
 .mobileLayout {
   width: 100%;

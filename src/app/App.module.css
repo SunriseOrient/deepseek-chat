@@ -108,6 +108,17 @@
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
   }
 
+  /* 拖拽中：关闭过渡，主内容按 --mobile-drawer-p（0~1）跟随抽屉移动缩放 */
+  [data-drawer-dragging] .main {
+    transition: none;
+    transform: translateX(calc(80vw * var(--mobile-drawer-p, 0)))
+      scale(calc(1 - 0.04 * var(--mobile-drawer-p, 0)));
+    border-radius: calc(40px * var(--mobile-drawer-p, 0));
+    overflow: hidden;
+    opacity: calc(1 - 0.7 * var(--mobile-drawer-p, 0));
+    box-shadow: 0 0 40px rgba(0, 0, 0, calc(0.4 * var(--mobile-drawer-p, 0)));
+  }
+
   @supports not (height: 100dvh) {
     .frame {
       --app-viewport-height: 100vh;

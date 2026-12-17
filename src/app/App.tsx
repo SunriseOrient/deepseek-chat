@@ -27,6 +27,7 @@ import { Button } from '../components/base/Button.js'
 import { stopReadAloud } from '../services/speech/readAloud.js'
 import { CollapsedSider } from '../components/sider/CollapsedSider.js'
 import { closeMobileSider, useMobileSider } from '../components/sider/mobileSiderState.js'
+import { useMobileSiderSwipe } from '../components/sider/useMobileSiderSwipe.js'
 import { MobileSider, Sider } from '../components/sider/Sider.js'
 import styles from './App.module.css'
 
@@ -58,6 +59,8 @@ export const App = () => {
   const username = useAuthStore((state) => state.username)
   // 小屏菜单展开时主内容右移缩小成卡片，点击主内容可关闭菜单
   const mobileSiderOpen = useMobileSider((state) => state.open)
+  // 小屏支持左边缘右滑打开、左滑关闭抽屉
+  useMobileSiderSwipe(frameRef, isMobile && authStatus === 'authenticated')
 
   usePreventPageScroll(isMobile)
 
