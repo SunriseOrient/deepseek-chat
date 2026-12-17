@@ -378,51 +378,44 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
+/* 移动端抽屉：与官网一致，宽度同桌面 261px，从左滑入 0.3s 并淡入 */
 .drawer {
-  position: absolute;
+  position: fixed;
   top: 0;
   bottom: 0;
   left: 0;
-  z-index: 800;
+  z-index: 1002;
+  width: 261px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-261px);
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+.drawerOpen {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+/* 遮罩：浅色 rgba(0,0,0,0.4)，深色 0.6，透明度 0.3s 过渡 */
 .drawerMask {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 799;
+  z-index: 1001;
+  background-color: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  [data-ds-dark-theme] & {
+    background-color: rgba(0, 0, 0, 0.6);
+  }
 }
 
-.mobile {
-  width: 300px;
-  max-width: calc(100vw - 48px);
-
-  .listWrap {
-    margin-top: 16px;
-  }
-
-  .sectionHeader {
-    padding: 4px 10px 3px;
-    font-size: 14px;
-    line-height: 22px;
-  }
-
-  .bottom {
-    height: auto;
-    padding: 12px 0;
-  }
-
-  .user {
-    padding: 9px 10px;
-  }
-
-  .avatar {
-    width: 32px;
-    height: 32px;
-    font-size: 15px;
-  }
-
-  .userName {
-    font-size: 16px;
-    line-height: 22px;
-  }
+.drawerMaskOpen {
+  opacity: 1;
+  pointer-events: auto;
 }

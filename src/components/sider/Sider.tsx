@@ -148,7 +148,7 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   }
 
   return (
-    <div className={clsx(styles.sider, mobile && styles.mobile)}>
+    <div className={styles.sider}>
       <div className={styles.top}>
         <div className={styles.brand}>
           <IconDeepSeekWordmark />
@@ -370,16 +370,16 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   )
 }
 
-/** 移动端抽屉：浮在页面上方，点空白区域关闭。 */
+/** 移动端抽屉：始终渲染以便做滑入/淡出动画，点遮罩关闭。 */
 export const MobileSider = () => {
   const open = useMobileSider((state) => state.open)
-  if (!open) {
-    return null
-  }
   return (
     <>
-      <div className={styles.drawerMask} onClick={closeMobileSider} />
-      <div className={styles.drawer}>
+      <div
+        className={clsx(styles.drawerMask, open && styles.drawerMaskOpen)}
+        onClick={closeMobileSider}
+      />
+      <div className={clsx(styles.drawer, open && styles.drawerOpen)} aria-hidden={!open}>
         <Sider mobile />
       </div>
     </>
