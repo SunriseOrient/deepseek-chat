@@ -4,6 +4,7 @@ import { useIsMobile } from '../../app/viewport.js'
 import { useTranslate } from '../../i18n/index.js'
 import { renameSession } from '../../services/chat/store.js'
 import type { Session } from '../../services/chat/types.js'
+import { IconChevronDownOutline14 } from '../base/icons.js'
 import { ChatInput } from '../chatInput/ChatInput.js'
 import { MessageList } from '../messages/MessageList.js'
 import { MobileHeader } from './MobileHeader.js'
@@ -25,8 +26,10 @@ export const SessionView = ({
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [editWidth, setEditWidth] = useState<number | null>(null)
+  const [showScrollBottom, setShowScrollBottom] = useState(false)
   const titleRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const scrollToBottomRef = useRef<() => void>(() => {})
 
   // 切换会话时退出标题编辑
   useEffect(() => {
@@ -106,8 +109,20 @@ export const SessionView = ({
       <MessageList
         session={session}
         streaming={streaming}
+        scrollToBottomRef={scrollToBottomRef}
+        onAwayFromBottomChange={setShowScrollBottom}
         footer={
           <div className={styles.inputContainer}>
+            {showScrollBottom ? (
+              <button
+                type="button"
+                className={styles.scrollBottom}
+                aria-label={t('scrollToBottom')}
+                onClick={() => scrollToBottomRef.current()}
+              >
+                <IconChevronDownOutline14 />
+              </button>
+            ) : null}
             <ChatInput sessionId={session.id} />
             <div className={styles.caveat}>{t('contentCaveat')}</div>
           </div>

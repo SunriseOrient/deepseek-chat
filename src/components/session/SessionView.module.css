@@ -103,6 +103,61 @@
   );
 }
 
+/* 回到底部按钮：位于输入框右上方 12px / 20px，官网同款 34px 圆形浮钮 */
+.scrollBottom {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% + 20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background-color: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: var(--dsw-shadow-lv3);
+  cursor: pointer;
+  animation: scroll-bottom-in 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    background-image: linear-gradient(
+      var(--dsw-alias-interactive-bg-hover),
+      var(--dsw-alias-interactive-bg-hover)
+    );
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      var(--dsw-shadow-lv3),
+      0 0 0 2px var(--dsw-alias-button-primary-fill);
+  }
+
+  svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@keyframes scroll-bottom-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .caveat {
   width: 100%;
   padding: 6px 0;

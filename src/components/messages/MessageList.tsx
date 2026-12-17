@@ -39,16 +39,23 @@ export const MessageList = ({
   session,
   streaming,
   footer,
+  scrollToBottomRef,
+  onAwayFromBottomChange,
 }: {
   session: Session
   streaming: boolean
   footer: React.ReactNode
+  /** 供外层渲染「回到底部」按钮时调用平滑滚动 */
+  scrollToBottomRef?: React.MutableRefObject<() => void>
+  /** 是否已离开底部，用于显示/隐藏「回到底部」按钮 */
+  onAwayFromBottomChange?: (away: boolean) => void
 }) => {
   const isMobile = useIsMobile()
   const scrollRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const stickyRef = useRef(true)
   const scrollTopRef = useRef(0)
+  const awayRef = useRef(false)
   const restoreScrollRef = useRef<{ messageId: string; top: number } | null>(null)
   const messages = getVisibleMessages(session)
   const [previousVersions, setPreviousVersions] = useState(() =>
@@ -69,6 +76,50 @@ export const MessageList = ({
       scrollTopRef.current = el.scrollTop
     }
   }, [])
+  const scrollToBottomSmooth = useCallback(() => {
+    const el = scrollRef.current
+    if (!el) {
+      return
+    }
+    stickyRef.current = true
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+  }, [])
+
+  useEffect(() => {
+    if (scrollToBottomRef) {
+      scrollToBottomRef.current = scrollToBottomSmooth
+    }
+  }, [scrollToBottomRef, scrollToBottomSmooth])
+
+  // 离开底部一定距离后显示「回到底部」按钮，回到接近底部时隐藏
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) {
+      return
+    }
+    awayRef.current = false
+    onAwayFromBottomChange?.(false)
+    const update = () => {
+      const distance = el.scrollHeight - el.scrollTop - el.clientHeight
+      // 轻微滞回，避免在阈值附近抖动
+      const away = awayRef.current ? distance > 24 : distance > 60
+      if (away !== awayRef.current) {
+        awayRef.current = away
+        onAwayFromBottomChange?.(away)
+      }
+    }
+    update()
+    el.addEventListener('scroll', update, { passive: true })
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    if (contentRef.current) {
+      observer.observe(contentRef.current)
+    }
+    return () => {
+      el.removeEventListener('scroll', update)
+      observer.disconnect()
+    }
+  }, [session.id, isMobile, onAwayFromBottomChange])
 
   // 内容、键盘和输入框高度变化时，继续遵循当前跟随状态。
   useLayoutEffect(() => {

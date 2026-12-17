@@ -7,6 +7,7 @@ export const zh = {
   searchChatPlaceholder: '搜索对话内容...',
   searchNoResults: '暂无相关结果',
   questionNavLabel: '会话提问导航',
+  scrollToBottom: '回到底部',
   selectedSessionsCount: '已选择 {count} 个对话',
   selectConversations: '选择对话',
   newChat: '开启新对话',

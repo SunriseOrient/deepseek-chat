@@ -9,6 +9,7 @@ export const en = {
   searchChatPlaceholder: 'Search chats...',
   searchNoResults: 'No results',
   questionNavLabel: 'Question navigation',
+  scrollToBottom: 'Back to bottom',
   selectedSessionsCount: '{count} selected',
   selectConversations: 'Select chats',
   newChat: 'New chat',
