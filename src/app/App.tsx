@@ -121,10 +121,7 @@ export const App = () => {
 
   return (
     <>
-      <div
-        ref={frameRef}
-        className={clsx(styles.frame, isMobile && mobileSiderOpen && styles.frameSiderOpen)}
-      >
+      <div ref={frameRef} className={styles.frame}>
         {isMobile ? (
           <MobileSider />
         ) : (

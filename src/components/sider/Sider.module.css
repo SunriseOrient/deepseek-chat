@@ -475,6 +475,10 @@
     font-size: 14px;
     line-height: 18px;
     background-color: var(--dsw-alias-bg-base);
+
+    [data-ds-dark-theme] & {
+      background-color: rgb(15, 15, 15);
+    }
   }
 
   .item {

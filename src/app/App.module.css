@@ -95,10 +95,8 @@
     top: var(--app-viewport-top, 0px);
     bottom: auto;
     height: var(--app-viewport-height, 100dvh);
-  }
 
-  /* 深色模式展开菜单时，抽屉与卡片缝隙使用抽屉底色 */
-  .frameSiderOpen {
+    /* 深色模式主画布始终使用抽屉底色，拖动菜单时卡片底部/四周背景保持深色 */
     [data-ds-dark-theme] & {
       background-color: rgb(15, 15, 15);
     }
