@@ -7,26 +7,32 @@
 
 .header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   flex-shrink: 0;
-  height: 60px;
-  padding: 12px 18px 0;
   box-sizing: border-box;
+  height: 60px;
+  padding: 13px 18px 0;
   background: var(--dsw-alias-bg-base);
 }
 
+/* 标题左侧 -11px 抵消内边距，展开时文字起点与官网一致（主区 x+7） */
 .title {
+  box-sizing: border-box;
   max-width: 480px;
+  height: 40px;
+  margin-left: -11px;
   padding: 8px 12px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font: var(--dsw-font-s-strong-14);
+  line-height: 24px;
   color: var(--dsw-alias-label-primary);
 }
 
+/* 折叠后让出左上角悬浮栏（栏右边缘 173，标题盒 x181） */
 .withCollapsedSider {
-  margin-left: 113px;
+  margin-left: 163px;
 }
 
 .inputContainer {
