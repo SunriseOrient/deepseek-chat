@@ -1,8 +1,6 @@
 import { useEffect, type RefObject } from 'react'
 import { closeMobileSider, openMobileSider, useMobileSider } from './mobileSiderState.js'
 
-/** 左边缘起滑识别区域 */
-const EDGE_ZONE = 28
 /** 判定为水平拖拽前允许的微小位移 */
 const LOCK_DISTANCE = 6
 /** 松手时决定开合的进度阈值 */
@@ -10,9 +8,31 @@ const OPEN_PROGRESS = 0.3
 /** 快速轻扫的速度阈值（px/ms） */
 const FLICK_VELOCITY = 0.35
 
+/** 输入框或可横向滚动的内容（代码块、表格等）上不抢左右滑手势 */
+const isHorizontalContent = (frame: HTMLElement, target: EventTarget | null): boolean => {
+  if (!(target instanceof Element)) {
+    return false
+  }
+  if (target.closest('textarea, input, [contenteditable="true"]')) {
+    return true
+  }
+  let node: Element | null = target
+  while (node && node !== frame) {
+    const style = getComputedStyle(node)
+    if (
+      (style.overflowX === 'auto' || style.overflowX === 'scroll') &&
+      node.scrollWidth > node.clientWidth + 1
+    ) {
+      return true
+    }
+    node = node.parentElement
+  }
+  return false
+}
+
 /**
  * 小屏菜单滑动开关：
- * - 关闭时从屏幕左边缘向右滑，抽屉与主内容跟随手指移动，松手后吸附到开/关状态
+ * - 关闭时在页面任意位置向右滑（输入框与可横向滚动区域除外），抽屉与主内容跟随手指移动
  * - 展开时在任意位置向左滑关闭；纵向滚动手势不拦截
  * 拖拽过程中通过 --mobile-drawer-p（0~1）驱动抽屉位移与主内容卡片缩放。
  */
@@ -62,8 +82,8 @@ export const useMobileSiderSwipe = (
       }
       const touch = event.touches[0]
       startedOpen = useMobileSider.getState().open
-      // 关闭时只响应左边缘右滑；展开时任意位置都可左滑关闭
-      if (!startedOpen && touch.clientX > EDGE_ZONE) {
+      // 输入框 / 可横向滚动内容上的左右滑保留原生行为
+      if (isHorizontalContent(frame, event.target)) {
         return
       }
       tracking = true
