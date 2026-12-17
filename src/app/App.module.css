@@ -6,6 +6,34 @@
   background-color: var(--dsw-alias-bg-base);
 }
 
+/* 侧边栏槽位：折叠时宽度 261 → 0 平滑收起，内部侧栏同步左移淡出（官网 0.3s） */
+.siderSlot {
+  position: relative;
+  flex-shrink: 0;
+  width: 261px;
+  max-width: 261px;
+  height: 100%;
+  transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.siderSlotCollapsed {
+  max-width: 0;
+  pointer-events: none;
+}
+
+.siderInner {
+  width: 261px;
+  height: 100%;
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.siderSlotCollapsed .siderInner {
+  transform: translateX(-261px);
+  opacity: 0;
+}
+
 .main {
   position: relative;
   display: flex;

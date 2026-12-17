@@ -332,15 +332,37 @@
   color: var(--dsw-alias-state-error-primary);
 }
 
+/* 折叠后的悬浮按钮组：固定在左上角，淡入出现（官网 opacity 0.2s） */
 .collapsed {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
-  z-index: 20;
+  z-index: 10000;
   display: flex;
   align-items: center;
   gap: 16px;
   margin: 12px 0 0 16px;
+  animation: collapsed-in 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes collapsed-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.collapsedLogo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 27px;
+  height: 24px;
+  color: var(--dsw-alias-brand-primary);
 }
 
 .collapsedGroup {
@@ -348,7 +370,7 @@
   align-items: center;
   gap: 2px;
   height: 40px;
-  padding: 0 2px;
+  padding: 0 3px;
   box-sizing: border-box;
   border-radius: 100px;
   border: 1px solid var(--dsw-alias-border-l2);
