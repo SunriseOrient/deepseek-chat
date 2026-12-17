@@ -3,8 +3,9 @@
   align-items: center;
   flex-shrink: 0;
   box-sizing: border-box;
-  height: 60px;
-  padding: 12px 10px 4px;
+  /* 顶部让出手机状态栏（刘海/挖孔）安全区 */
+  height: calc(60px + env(safe-area-inset-top, 0px));
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 10px 4px;
 }
 
 .title {

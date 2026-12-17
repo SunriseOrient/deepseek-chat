@@ -406,7 +406,8 @@
 /* 小屏抽屉内部：顶部为搜索胶囊，不显示品牌行与开启新对话按钮 */
 .mobileLayout {
   width: 100%;
-  padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px 0;
+  /* 顶部让出状态栏 + 14px，底部让出手机导航条 */
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px env(safe-area-inset-bottom, 0px);
   border-right: none;
   background-color: var(--dsw-alias-bg-base);
 
