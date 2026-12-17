@@ -51,6 +51,10 @@
   min-height: 0;
 }
 
+.mainBackdrop {
+  display: none;
+}
+
 .content {
   position: relative;
   flex: 1;
@@ -108,6 +112,8 @@
 
     z-index: 2;
     transform-origin: center center;
+    /* 拖拽时只改 transform：提升为独立合成层，不触发会话内容重排/重绘 */
+    will-change: transform;
     transition:
       transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
       border-radius 0.3s cubic-bezier(0.4, 0, 0.2, 1),
@@ -118,19 +124,23 @@
     }
   }
 
-  /* 卡片底色层：深色模式展开时背景从 #151517 过渡到 #1d1d1d */
-  .main::before {
-    content: '';
+  /* 卡片底色层：深色模式展开时背景从 #151517 过渡到 #1d1d1d（独立透明度合成层） */
+  .mainBackdrop {
     position: absolute;
     inset: 0;
-    z-index: -1;
+    z-index: 0;
+    display: block;
     background-color: var(--mobile-card-open-bg);
     opacity: 0;
     pointer-events: none;
+    will-change: opacity;
     transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .mainInner {
+    position: relative;
+    z-index: 1;
+    will-change: opacity;
     transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
@@ -141,7 +151,7 @@
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.12);
   }
 
-  .mainShifted::before {
+  .mainShifted .mainBackdrop {
     opacity: 1;
   }
 
@@ -149,24 +159,13 @@
     opacity: 0.3;
   }
 
-  /* 拖拽中：关闭过渡，主内容按 --mobile-drawer-p（0~1）跟随抽屉移动缩放 */
+  /* 拖拽中：位移/缩放/透明度由内联样式逐帧写入；圆角与阴影保持常量避免逐帧重绘 */
   [data-drawer-dragging] .main {
-    transition: none;
-    transform: translateX(calc(80vw * var(--mobile-drawer-p, 0)))
-      scale(calc(1 - 0.04 * var(--mobile-drawer-p, 0)));
-    border-radius: calc(40px * var(--mobile-drawer-p, 0));
+    border-radius: 40px;
     overflow: hidden;
-    box-shadow: 0 0 40px rgba(0, 0, 0, calc(0.12 * var(--mobile-drawer-p, 0)));
-  }
-
-  [data-drawer-dragging] .main::before {
-    transition: none;
-    opacity: var(--mobile-drawer-p, 0);
-  }
-
-  [data-drawer-dragging] .mainInner {
-    transition: none;
-    opacity: calc(1 - 0.7 * var(--mobile-drawer-p, 0));
+    /* 拖动时屏蔽主内容交互与重排命中测试 */
+    pointer-events: none;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.12);
   }
 
   @supports not (height: 100dvh) {

@@ -398,7 +398,11 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
 export const MobileSider = () => {
   const open = useMobileSider((state) => state.open)
   return (
-    <div className={clsx(styles.drawer, open && styles.drawerOpen)} aria-hidden={!open}>
+    <div
+      className={clsx(styles.drawer, open && styles.drawerOpen)}
+      data-mobile-drawer
+      aria-hidden={!open}
+    >
       <Sider mobile />
     </div>
   )

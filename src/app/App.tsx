@@ -135,10 +135,12 @@ export const App = () => {
           </div>
         )}
         <main
+          data-mobile-main
           className={clsx(styles.main, isMobile && mobileSiderOpen && styles.mainShifted)}
           onClick={isMobile && mobileSiderOpen ? closeMobileSider : undefined}
         >
-          <div className={styles.mainInner}>
+          <div className={styles.mainBackdrop} data-mobile-main-bg aria-hidden="true" />
+          <div className={styles.mainInner} data-mobile-main-inner>
             {saveError ? (
               <div className={styles.saveError} role="alert">
                 <span>{t('sessionSaveFailed')}</span>

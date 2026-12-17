@@ -7,6 +7,12 @@ const LOCK_DISTANCE = 6
 const OPEN_PROGRESS = 0.3
 /** 快速轻扫的速度阈值（px/ms） */
 const FLICK_VELOCITY = 0.35
+/** 抽屉占视口宽度比例 */
+const DRAWER_RATIO = 0.8
+/** 展开时主内容卡片缩放比例 */
+const CARD_SCALE = 0.96
+/** 展开时主内容内容层不透明度 */
+const CONTENT_OPACITY = 0.3
 
 /** 输入框或可横向滚动的内容（代码块、表格等）上不抢左右滑手势 */
 const isHorizontalContent = (frame: HTMLElement, target: EventTarget | null): boolean => {
@@ -34,7 +40,9 @@ const isHorizontalContent = (frame: HTMLElement, target: EventTarget | null): bo
  * 小屏菜单滑动开关：
  * - 关闭时在页面任意位置向右滑（输入框与可横向滚动区域除外），抽屉与主内容跟随手指移动
  * - 展开时在任意位置向左滑关闭；纵向滚动手势不拦截
- * 拖拽过程中通过 --mobile-drawer-p（0~1）驱动抽屉位移与主内容卡片缩放。
+ *
+ * 性能要点：拖拽时直接写抽屉/主内容的 transform 与内容层/底色层的 opacity，
+ * 每帧只改合成层属性，不通过祖先 CSS 变量触发整棵会话 DOM 的样式重算。
  */
 export const useMobileSiderSwipe = (
   frameRef: RefObject<HTMLDivElement | null>,
@@ -48,6 +56,15 @@ export const useMobileSiderSwipe = (
     if (!frame) {
       return
     }
+    const drawer = frame.querySelector<HTMLElement>('[data-mobile-drawer]')
+    const main = frame.querySelector<HTMLElement>('[data-mobile-main]')
+    const mainInner = frame.querySelector<HTMLElement>('[data-mobile-main-inner]')
+    const backdrop = frame.querySelector<HTMLElement>('[data-mobile-main-bg]')
+    if (!drawer || !main) {
+      return
+    }
+    const animated: (HTMLElement | null)[] = [drawer, main, mainInner, backdrop]
+
     let tracking = false
     let horizontal = false
     let startX = 0
@@ -56,15 +73,58 @@ export const useMobileSiderSwipe = (
     let startedOpen = false
     let progress = 0
     let lastDx = 0
+    let viewportWidth = frame.clientWidth
+    let pendingProgress = 0
+    let frameRequest = 0
 
-    const drawerWidth = () => frame.clientWidth * 0.8
+    /** 直接写入合成层属性：位移/缩放/透明度，不触发后代样式重算与重排 */
+    const paintProgress = (value: number) => {
+      const width = viewportWidth * DRAWER_RATIO
+      drawer.style.transform = `translate3d(${-(width * (1 - value))}px, 0, 0)`
+      main.style.transform = `translate3d(${width * value}px, 0, 0) scale(${
+        1 - (1 - CARD_SCALE) * value
+      })`
+      if (mainInner) {
+        mainInner.style.opacity = String(1 - (1 - CONTENT_OPACITY) * value)
+      }
+      if (backdrop) {
+        backdrop.style.opacity = String(value)
+      }
+    }
     const applyProgress = (value: number) => {
       progress = Math.min(1, Math.max(0, value))
-      frame.style.setProperty('--mobile-drawer-p', String(progress))
+      pendingProgress = progress
+      // 一帧内多次 touchmove 合并为一次写入
+      if (!frameRequest) {
+        frameRequest = requestAnimationFrame(() => {
+          frameRequest = 0
+          paintProgress(pendingProgress)
+        })
+      }
+    }
+    const beginDrag = () => {
+      viewportWidth = frame.clientWidth
+      for (const el of animated) {
+        if (el) {
+          el.style.transition = 'none'
+        }
+      }
+      frame.setAttribute('data-drawer-dragging', '')
+      paintProgress(startedOpen ? 1 : 0)
     }
     const endDrag = () => {
+      if (frameRequest) {
+        cancelAnimationFrame(frameRequest)
+        frameRequest = 0
+      }
       frame.removeAttribute('data-drawer-dragging')
-      frame.style.removeProperty('--mobile-drawer-p')
+      for (const el of animated) {
+        if (el) {
+          el.style.removeProperty('transition')
+          el.style.removeProperty('transform')
+          el.style.removeProperty('opacity')
+        }
+      }
     }
     // 滑动结束后浏览器还会补发 click，需要拦掉以免误触会话或按钮
     const suppressClick = () => {
@@ -115,14 +175,13 @@ export const useMobileSiderSwipe = (
           return
         }
         horizontal = true
-        frame.setAttribute('data-drawer-dragging', '')
-        applyProgress(startedOpen ? 1 : 0)
+        beginDrag()
       }
       if (event.cancelable) {
         event.preventDefault()
       }
       lastDx = dx
-      applyProgress((startedOpen ? 1 : 0) + dx / drawerWidth())
+      applyProgress((startedOpen ? 1 : 0) + dx / (viewportWidth * DRAWER_RATIO))
     }
     const finish = (commit: boolean) => {
       if (!tracking) {
@@ -146,7 +205,7 @@ export const useMobileSiderSwipe = (
           closeMobileSider()
         }
       }
-      // 等开合状态对应的类先落到 DOM，再撤掉拖拽覆盖样式，过渡从当前位置继续
+      // 等开合状态对应的类先落到 DOM，再撤掉内联拖拽样式，过渡从当前位置继续
       requestAnimationFrame(endDrag)
     }
     const onTouchEnd = () => finish(true)
