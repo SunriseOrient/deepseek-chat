@@ -46,9 +46,7 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   const groups = useMemo(() => groupSessions(sessions, now, t), [sessions, now, t])
   const [deleting, setDeleting] = useState<SessionSummary | null>(null)
   const [deletePending, setDeletePending] = useState(false)
-  // 置顶分组可收起，隐藏其中的会话
-  const [pinnedCollapsed, setPinnedCollapsed] = useState(false)
-  // 多选模式：从会话菜单进入并预选中该会话
+  // 多选模式：从会话菜单进入时预选中该会话，从分组图标进入时不预选
   const [selectMode, setSelectMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set())
   const [batchDeleteOpen, setBatchDeleteOpen] = useState(false)
@@ -78,13 +76,6 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
     }
   }, [])
 
-  // 置顶分组收起时只保留标题行
-  const visibleGroups = useMemo(
-    () =>
-      groups.map((group) => (group.pinned && pinnedCollapsed ? { ...group, sessions: [] } : group)),
-    [groups, pinnedCollapsed]
-  )
-
   const selectedSessions = useMemo(
     () => sessions.filter((session) => selectedIds.has(session.id)),
     [sessions, selectedIds]
@@ -97,9 +88,9 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
     setSelectedIds(new Set())
   }
 
-  const enterSelection = (sessionId: string) => {
+  const enterSelection = (sessionId?: string) => {
     setSelectMode(true)
-    setSelectedIds(new Set([sessionId]))
+    setSelectedIds(sessionId ? new Set([sessionId]) : new Set())
   }
 
   const toggleSelected = (sessionId: string) => {
@@ -184,7 +175,9 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
       {selectMode ? (
         <div className={styles.selectionHeader}>
           <span className={styles.selectionCount}>
-            {t('selectedSessionsCount', { count: selectedSessions.length })}
+            {selectedSessions.length > 0
+              ? t('selectedSessionsCount', { count: selectedSessions.length })
+              : t('selectConversations')}
           </span>
           <button
             type="button"
@@ -212,19 +205,16 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
       )}
       <div className={styles.listWrap}>
         <div className={styles.list}>
-          {visibleGroups.map((group) => (
+          {groups.map((group) => (
             <div key={group.key} className={styles.section}>
               <div className={styles.sectionHeader}>
                 <span className={styles.sectionLabel}>{group.label}</span>
-                {group.pinned ? (
+                {group.pinned && !selectMode ? (
                   <button
                     type="button"
-                    className={clsx(
-                      styles.sectionAction,
-                      pinnedCollapsed && styles.sectionActionOpen
-                    )}
-                    aria-label={pinnedCollapsed ? t('siderExpandPinned') : t('siderCollapsePinned')}
-                    onClick={() => setPinnedCollapsed((value) => !value)}
+                    className={styles.sectionAction}
+                    aria-label={t('sessionItemMenuMultiSelectOption')}
+                    onClick={() => enterSelection()}
                   >
                     <IconListOutline16 />
                   </button>

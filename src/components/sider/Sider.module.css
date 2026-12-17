@@ -200,7 +200,7 @@
   text-overflow: ellipsis;
 }
 
-/* 分组右侧的操作图标：收起 / 展开置顶分组 */
+/* 置顶分组右侧的多选入口 */
 .sectionAction {
   display: flex;
   align-items: center;
@@ -214,21 +214,16 @@
   background: none;
   color: inherit;
   cursor: pointer;
-  opacity: 0.6;
-  transition: opacity var(--ds-transition-duration) var(--ds-ease-in-out);
+  transition: color var(--ds-transition-duration) var(--ds-ease-in-out);
 
   &:hover {
-    opacity: 1;
+    color: var(--dsw-alias-label-secondary);
   }
 
   &:focus-visible {
     outline: none;
     box-shadow: inset 0 0 0 2px var(--dsw-alias-button-primary-fill);
   }
-}
-
-.sectionActionOpen {
-  opacity: 1;
 }
 
 /* 置顶区与时间分组之间的分隔线 */
