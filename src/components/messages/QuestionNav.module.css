@@ -22,7 +22,7 @@
   position: absolute;
   top: 4px;
   left: 0;
-  z-index: 2;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -97,7 +97,7 @@
   position: absolute;
   top: 50%;
   right: 0;
-  z-index: 1;
+  z-index: 2;
   box-sizing: border-box;
   width: 242px;
   max-height: 302px;
