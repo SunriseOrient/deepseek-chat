@@ -149,6 +149,8 @@
     border-radius: 40px;
     overflow: hidden;
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.12);
+    /* 菜单展开时禁用聊天卡片内的纵横向滚动 / 缩放手势 */
+    touch-action: none;
   }
 
   .mainShifted .mainBackdrop {
@@ -157,6 +159,8 @@
 
   .mainShifted .mainInner {
     opacity: 0.3;
+    /* 菜单展开时聊天内容不可交互、不可滚动，点击卡片由 main 的点击事件收起菜单 */
+    pointer-events: none;
   }
 
   /* 拖拽中：位移/缩放/透明度由内联样式逐帧写入；圆角与阴影保持常量避免逐帧重绘 */
