@@ -33,7 +33,9 @@
   cursor: pointer;
   transition:
     box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    /* 与侧栏宽度收放同步，避免折叠时标题先右后左跳动 */ margin-left 0.3s
+      cubic-bezier(0.4, 0, 0.2, 1);
 
   /* hover 时描边浮起，官网过渡 0.2s */
   &:not(.titleEditing):hover {
