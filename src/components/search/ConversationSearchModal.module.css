@@ -1,12 +1,13 @@
 /* 对话搜索弹窗：尺寸与样式对齐 DeepSeek 官网（660px 宽、20px 圆角、72vh 最大高度） */
+/* 弹窗固定在视口顶部 14vh 处，展开到 72vh 时上下各留 14vh，与官网位置一致 */
 .overlay {
   position: fixed;
   inset: 0;
   z-index: 1024;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 16px;
+  padding: 14vh 16px 16px;
   box-sizing: border-box;
   background-color: rgba(0, 0, 0, 0.36);
   backdrop-filter: blur(2px);
